@@ -1,8 +1,18 @@
 # Hành Trình Việt Nam
 
-Game cờ tỷ phú trên trình duyệt, bàn cờ minh họa 40 ô theo địa danh Việt Nam (`assets/board.webp`). Hiện tại là bản chơi chuyền tay 2–4 người trên một máy.
+Game cờ tỷ phú trên trình duyệt, bàn cờ minh họa 32 ô theo địa danh Việt Nam, vẽ sẵn góc nhìn chéo (`assets/board.webp`). Hiện tại là bản chơi chuyền tay 2–4 người trên một máy.
 
-Thứ tự ô trong `rules.js` (`BOARD`) phải khớp với hình. Đổi hình bàn cờ thì sửa lại `BOARD`, còn kích thước các hàng và cột trong `.board` ở `index.html` thì chỉnh cho khớp với khung ô của hình mới.
+## Luật chính
+
+- Đi qua hoặc dừng ở **Xuất phát**: +300 xu.
+- **Côn Đảo** (nhà giam): tới lượt mình, chọn 1 trong 3 cách: đổ ra đôi (ra tù và đi luôn số vừa đổ), dùng thẻ ra tù, hoặc nộp 200 xu. Dùng thẻ hay nộp tiền thì được đổ xúc xắc đi như thường. Ở tối đa 3 lượt.
+- **Sân bay**: lượt sau được trả 25 xu để bay tới một đất trống bất kỳ (không bay vào đất đã có chủ), hoặc đổ xúc xắc như thường. Bay qua Xuất phát vẫn được +300.
+- **Lễ hội**: trả 50 xu mở lễ hội trên một đất (hoặc bãi biển) của mình. Tiền thuê ở đó ×1.8; mỗi lần chọn lại đúng đất đang có lễ hội thì cộng thêm 0.2 (×2.0, ×2.2, …). Chọn đất khác thì quay về ×1.8. Có thể bỏ qua.
+- Thắng khi: trọn 3 nhóm màu, đủ 4 bãi biển, hoặc là người cuối cùng chưa phá sản.
+
+Hình không có dải màu nhóm, nên 8 nhóm đất (2–3 ô liền nhau) do game tự chia, xem `BOARD` trong `rules.js`.
+
+Thứ tự ô trong `BOARD` phải khớp với hình. Đổi hình bàn cờ thì sửa `BOARD`, và trong `index.html` đo lại 4 đỉnh sân cỏ (`FIELD`) cùng độ dày vòng ô (`E`); vị trí từng ô được tính bằng phép chiếu từ 4 điểm đó.
 
 ## Chạy thử
 

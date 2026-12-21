@@ -1,20 +1,21 @@
 // Luật cờ tỷ phú: hàm thuần, không đụng tới giao diện.
 // Dùng chung cho trình duyệt, cho test bằng Node, và sau này cho server.
 const Rules = (() => {
-  const START_BONUS = 200, JAIL_FINE = 50, UPGRADE = 0.6, SELL = 0.75, MAX_LV = 4, JAIL_TURNS = 3;
+  const START_BONUS = 300, JAIL_FINE = 200, FLY_COST = 25, FEST_COST = 50, UPGRADE = 0.6, SELL = 0.75, MAX_LV = 4, JAIL_TURNS = 3;
   const RENT = [0.15, 0.5, 1.1, 2, 3.2];             // hệ số tiền thuê theo bậc 0..4
   const LEVELS = ['Đất trống', 'Nhà nhỏ', 'Nhà lầu', 'Biệt thự', 'Khách sạn'];
 
   const L = (name, group, price) => ({ kind: 'land', name, group, price });
   const B = name => ({ kind: 'beach', name, price: 200 });
   const C = (name = 'Cơ hội') => ({ kind: 'chance', name });
-  // Đúng thứ tự ô trên hình assets/board.webp: bắt đầu từ Xuất phát (góc dưới phải), đi sang trái.
+  // Đúng thứ tự ô trên hình assets/board.webp (bàn 32 ô): bắt đầu từ Xuất phát (góc dưới), đi lên mép trái tới Côn Đảo,
+  // rồi lên Sân bay (góc trên), xuống Lễ hội (góc phải), về lại Xuất phát. Hình không in nhóm màu nên nhóm do game tự đặt.
   // shortcut: ô Sự kiện rút chung bộ thẻ với Cơ hội; tách bộ thẻ riêng khi cần
   const BOARD = [
-    { kind: 'start', name: 'Xuất phát' }, L('Hồ Gươm', 0, 60), L('Hạ Long', 0, 60), L('Sa Pa', 0, 80), L('Hà Giang', 1, 100), C(), L('Mộc Châu', 1, 100), L('Điện Biên', 1, 120), L('Ninh Bình', 2, 140), B('Biển Đồ Sơn'),
-    { kind: 'jail', name: 'Côn Đảo' }, L('Pù Luông', 2, 140), B('Biển Sầm Sơn'), L('Làng Sen', 2, 160), L('Phong Nha', 3, 180), L('Huế', 3, 180), C('Sự kiện'), L('Hội An', 3, 200), L('Mỹ Sơn', 4, 220), L('Đà Nẵng', 4, 220),
-    { kind: 'airport', name: 'Sân bay' }, L('Lý Sơn', 4, 240), L('Quy Nhơn', 5, 260), L('Phú Yên', 5, 260), B('Biển Nha Trang'), L('Đà Lạt', 5, 280), L('Buôn Ma Thuột', 6, 300), L('Mũi Né', 6, 300), L('Vũng Tàu', 6, 320), C(),
-    { kind: 'festival', name: 'Lễ hội' }, L('TP. Hồ Chí Minh', 7, 340), L('Củ Chi', 7, 340), L('Tây Ninh', 7, 360), L('Bến Tre', 8, 380), L('Cần Thơ', 8, 380), L('Châu Đốc', 8, 400), C('Sự kiện'), { kind: 'tax', name: 'Thuế' }, B('Bãi Sao'),
+    { kind: 'start', name: 'Xuất phát' }, L('Hồ Gươm', 0, 60), L('Hạ Long', 0, 80), L('Sa Pa', 1, 100), C(), L('Hà Giang', 1, 100), L('Ninh Bình', 1, 120), B('Biển Đồ Sơn'),
+    { kind: 'jail', name: 'Côn Đảo' }, L('Pù Luông', 2, 140), B('Biển Sầm Sơn'), L('Phong Nha', 2, 160), C('Sự kiện'), L('Huế', 3, 180), L('Hội An', 3, 200), L('Đà Nẵng', 3, 220),
+    { kind: 'airport', name: 'Sân bay' }, L('Lý Sơn', 4, 240), L('Quy Nhơn', 4, 260), B('Biển Nha Trang'), L('Đà Lạt', 5, 280), L('Buôn Ma Thuột', 5, 300), L('Mũi Né', 5, 300), C(),
+    { kind: 'festival', name: 'Lễ hội' }, L('TP. Hồ Chí Minh', 6, 340), L('Củ Chi', 6, 340), L('Tây Ninh', 7, 380), L('Cần Thơ', 7, 400), C('Sự kiện'), { kind: 'tax', name: 'Thuế' }, B('Bãi Sao'),
   ];
   const JAIL = BOARD.findIndex(t => t.kind === 'jail');
 
@@ -37,7 +38,7 @@ const Rules = (() => {
     return {
       board: BOARD,
       players: names.map(name => ({ name, cash, pos: 0, jail: 0, out: false, laps: 0, fly: false, jailCard: false })),
-      turn: 0, owner: BOARD.map(() => null), level: BOARD.map(() => 0), festival: null,
+      turn: 0, owner: BOARD.map(() => null), level: BOARD.map(() => 0), festival: null, fest10: 0,
       doubles: 0, phase: 'roll', pending: null, dice: null, card: null, winner: null, why: '', log: ['Ván mới bắt đầu'],
     };
   }
@@ -52,10 +53,13 @@ const Rules = (() => {
   function rent(s, i) {
     const t = s.board[i], o = s.owner[i];
     if (o === null) return 0;
-    if (t.kind === 'beach') return 50 * 2 ** (s.board.filter((b, j) => b.kind === 'beach' && s.owner[j] === o).length - 1);
-    let r = Math.round(t.price * RENT[s.level[i]]);
-    if (fullGroup(s, t.group, o)) r *= 2;
-    if (s.festival === i) r *= 2;
+    let r;
+    if (t.kind === 'beach') r = 50 * 2 ** (s.board.filter((b, j) => b.kind === 'beach' && s.owner[j] === o).length - 1);
+    else {
+      r = Math.round(t.price * RENT[s.level[i]]);
+      if (fullGroup(s, t.group, o)) r *= 2;
+    }
+    if (s.festival === i) r = Math.round(r * s.fest10 / 10);
     return r;
   }
 
@@ -69,11 +73,15 @@ const Rules = (() => {
         return roll(s, p, a.dice, rnd);
       case 'payJail':
         if (s.phase !== 'roll' || !p.jail || p.cash < JAIL_FINE) return s0;
-        p.cash -= JAIL_FINE; p.jail = 0; log(s, `${p.name} nộp ${JAIL_FINE} xu ra tù`);
+        p.cash -= JAIL_FINE; p.jail = 0; log(s, `${p.name} nộp ${JAIL_FINE} xu ra tù, được đổ xúc xắc`);
+        return s;
+      case 'useCard':
+        if (s.phase !== 'roll' || !p.jail || !p.jailCard) return s0;
+        p.jailCard = false; p.jail = 0; log(s, `${p.name} dùng thẻ ra tù, được đổ xúc xắc`);
         return s;
       case 'fly':
-        if (s.phase !== 'roll' || !p.fly || a.tile === p.pos || !s.board[a.tile]) return s0;
-        p.fly = false; s.doubles = 0; log(s, `${p.name} bay tới ${s.board[a.tile].name}`);
+        if (s.phase !== 'roll' || !canFly(s, p, a.tile)) return s0;
+        p.fly = false; s.doubles = 0; p.cash -= FLY_COST; log(s, `${p.name} trả ${FLY_COST} xu bay tới ${s.board[a.tile].name}`);
         moveTo(s, p, a.tile);
         return land(s, rnd);
       case 'accept': case 'skip': {
@@ -86,7 +94,7 @@ const Rules = (() => {
         else {
           if (type === 'buyout') {
             s.players[s.owner[tile]].cash += cost;
-            if (s.festival === tile) s.festival = null;
+            if (s.festival === tile) { s.festival = null; s.fest10 = 0; }
             log(s, `${p.name} mua lại ${t.name} của ${s.players[s.owner[tile]].name} (−${cost})`);
           } else log(s, `${p.name} mua ${t.name} (−${cost})`);
           s.owner[tile] = s.turn;
@@ -96,9 +104,13 @@ const Rules = (() => {
       case 'pick':
         if (s.phase !== 'pick') return s0;
         if (a.tile !== null) {
-          if (s.owner[a.tile] !== s.turn || s.board[a.tile].kind !== 'land') return s0;
-          s.festival = a.tile; log(s, `${p.name} mở lễ hội ở ${s.board[a.tile].name}: tiền thuê ×2`);
-        }
+          if (!canFest(s, a.tile) || p.cash < FEST_COST) return s0;
+          p.cash -= FEST_COST;
+          // mở lại đúng ô đang có lễ hội thì hệ số +0.2; ô khác thì lễ hội chuyển sang, bắt đầu lại ×1.8
+          s.fest10 = s.festival === a.tile ? s.fest10 + 2 : 18;
+          s.festival = a.tile;
+          log(s, `${p.name} trả ${FEST_COST} xu mở lễ hội ở ${s.board[a.tile].name}: tiền thuê ×${festX(s)}`);
+        } else log(s, `${p.name} không mở lễ hội`);
         return endTurn(s);
     }
     return s0;
@@ -129,11 +141,15 @@ const Rules = (() => {
     p.pos = to;
   }
 
+  // thẻ ra tù không tự dùng: tới lượt người chơi chọn đổ đôi, dùng thẻ hoặc nộp tiền
   function goJail(s, p) {
     s.doubles = 0; p.pos = JAIL; p.fly = false;
-    if (p.jailCard) { p.jailCard = false; log(s, `${p.name} dùng thẻ ra tù`); return; }
-    p.jail = JAIL_TURNS; log(s, `${p.name} bị giam`);
+    p.jail = JAIL_TURNS; log(s, `${p.name} bị giam ở Côn Đảo`);
   }
+  // bay: phải đủ tiền, chỉ tới đất trống (chưa ai mua)
+  const canFly = (s, p, i) => p.fly && p.cash >= FLY_COST && !!s.board[i] && ['land', 'beach'].includes(s.board[i].kind) && s.owner[i] === null;
+  const canFest = (s, i) => s.owner[i] === s.turn && ['land', 'beach'].includes(s.board[i].kind);
+  const festX = s => (s.fest10 / 10).toFixed(1);
 
   const ask = (s, type, tile, cost) => { s.phase = 'decide'; s.pending = { type, tile, cost }; return s; };
 
@@ -159,9 +175,11 @@ const Rules = (() => {
         log(s, `${p.name} đóng thuế ${tax} xu`); pay(s, s.turn, null, tax); break;
       }
       case 'festival':
-        if (s.owner.some((o2, j) => o2 === s.turn && s.board[j].kind === 'land')) { s.phase = 'pick'; s.pending = { type: 'festival' }; return s; }
-        log(s, `${p.name} chưa có đất để mở lễ hội`); break;
-      case 'airport': p.fly = true; log(s, `${p.name} lượt sau được bay tới ô tùy chọn`); break;
+        if (!s.board.some((b, j) => canFest(s, j))) log(s, `${p.name} chưa có đất để mở lễ hội`);
+        else if (p.cash < FEST_COST) log(s, `${p.name} không đủ ${FEST_COST} xu mở lễ hội`);
+        else { s.phase = 'pick'; s.pending = { type: 'festival', cost: FEST_COST }; return s; }
+        break;
+      case 'airport': p.fly = true; log(s, `${p.name} lượt sau được trả ${FLY_COST} xu bay tới đất trống`); break;
       case 'chance': {
         const c = CARDS[Math.floor(rnd() * CARDS.length)];
         s.card = c.text; log(s, `${p.name} rút thẻ: ${c.text}`); c.run(s, p); break;
@@ -179,6 +197,7 @@ const Rules = (() => {
     if (to !== null) s.players[to].cash += paid;
     if (paid < amt) {
       p.out = true; p.cash = 0; p.jail = 0;
+      if (s.festival !== null && s.owner[s.festival] === from) { s.festival = null; s.fest10 = 0; }
       s.owner = s.owner.map(o => (o === from ? null : o));
       log(s, `${p.name} phá sản`);
     }
@@ -193,7 +212,7 @@ const Rules = (() => {
       const j = mine.reduce((a, b) => (value(s, b) < value(s, a) ? b : a));
       const got = Math.floor(value(s, j) * SELL);
       p.cash += got; s.owner[j] = null; s.level[j] = 0;
-      if (s.festival === j) s.festival = null;
+      if (s.festival === j) { s.festival = null; s.fest10 = 0; }
       log(s, `${p.name} bán ${s.board[j].name} cho ngân hàng +${got}`);
     }
   }
@@ -226,7 +245,7 @@ const Rules = (() => {
     return true;
   }
 
-  return { newGame, apply, rent, worth, value, upCost, canUpgrade, LEVELS, MAX_LV, JAIL_FINE, BOARD };
+  return { newGame, apply, rent, worth, value, upCost, canUpgrade, canFly, canFest, festX, LEVELS, MAX_LV, JAIL_FINE, FLY_COST, FEST_COST, START_BONUS, BOARD };
 })();
 
 if (typeof module !== 'undefined') module.exports = Rules;

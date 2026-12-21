@@ -11,7 +11,7 @@
 :root{color-scheme:light dark;--bg:light-dark(#2b7d53,#0d2f20);--glow:light-dark(#5fb986,#1f5c3e);--card:light-dark(#fffdf5,#173f2d);--ink:light-dark(#1c2a1f,#eef6ef);--acc:#ffc93c;--muted:light-dark(#5d6f60,#a5bcab)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:radial-gradient(ellipse 70% 60% at 50% 55%,var(--glow),var(--bg));background-attachment:fixed;color:var(--ink);font:16px/1.45 "Baloo 2",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+body{margin:0;background:#3a9bcc;color:var(--ink);font:16px/1.45 "Baloo 2",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
 h1{margin:0;font-size:clamp(22px,3.4vw,32px);line-height:1.05;color:#fff;font-weight:800;text-shadow:0 2px 0 #0004}
 header{display:flex;align-items:center;justify-content:space-between;gap:12px;height:56px;padding:0 16px}
 button{font:inherit;font-weight:700;min-height:44px;padding:6px 18px;border-radius:12px;border:0;cursor:pointer;background:var(--acc);color:#2a1d00;box-shadow:0 3px 0 #b8860b}
@@ -21,7 +21,7 @@ button:focus-visible,.tile:focus-visible,input:focus-visible,select:focus-visibl
 input,select{font:inherit;font-size:16px;min-height:44px;padding:6px 12px;border-radius:10px;border:2px solid #145234;background:var(--card);color:var(--ink)}
 
 /* Sân khấu: camera cố định nhìn chéo. Bàn cờ là lưới 9×9: 32 ô viền vuông bằng nhau, giữa là sân cỏ; nghiêng 3D bằng CSS. */
-.stage{--bw:calc(min(calc((100vw - 24px) / 1.42),calc((100dvh - 56px) / .95),1100px) * var(--fit,1));position:relative;height:calc(100dvh - 56px);min-height:300px;overflow:hidden;perspective:2600px;perspective-origin:50% 40%}
+.stage{--bw:calc(min(calc((100vw - 24px) / 1.42),calc((100dvh - 56px) / .95),1100px) * var(--fit,1));position:relative;height:100dvh;min-height:300px;overflow:hidden;perspective:2600px;perspective-origin:50% 40%}
 .board{position:absolute;left:50%;top:50%;width:var(--bw);aspect-ratio:1;margin:calc(var(--bw) / -2) 0 0 calc(var(--bw) / -2);display:grid;grid-template:repeat(9,minmax(0,1fr))/repeat(9,minmax(0,1fr));transform-style:preserve-3d;transform:rotateX(54deg) rotateZ(45deg)}
 /* hình bàn cờ đã nắn phẳng cho khớp lưới; tràn ra ngoài lưới một chút để giữ nhà cao và thành bàn */
 .tex{position:absolute;pointer-events:none;background:0 0/100% 100% no-repeat}
@@ -54,53 +54,77 @@ input,select{font:inherit;font-size:16px;min-height:44px;padding:6px 12px;border
 @keyframes hop{50%{transform:translateY(-28%)}}
 .tok.gone{display:none}
 
-/* Bảng điều khiển nằm gọn trong lòng bàn cờ (phần tranh ở giữa, không có ô nào) */
-.hud{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#fffdf5eb;color:#2a1d00;border:3px solid #e2b33c;border-radius:18px;box-shadow:0 8px 24px #0005;display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 14px;text-align:center;width:clamp(210px,calc(var(--bw) * .3),320px);z-index:5}
+/* Nền phong cảnh: sông, ruộng bậc thang, núi đá vôi, mây (SVG tự vẽ), nằm sau mọi thứ */
+.scene{position:fixed;inset:0;width:100%;height:100%;z-index:-1}
+
+/* Bảng điều khiển giữa sân cỏ: xúc xắc to, nút "lượt của …", lời nhắc và nút bấm; không khung để thấy sân cỏ */
+.hud{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;width:clamp(260px,calc(var(--bw) * .44),430px);z-index:5;color:#fff}
 .hud.busy .msg,.hud.busy .acts,.hud.busy .card{display:none}
-.who{font-size:18px;font-weight:800;line-height:1.1;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.who i{display:inline-block;width:.8em;height:.8em;border-radius:50%;background:var(--pc);vertical-align:-.05em;margin-right:6px}
-.dice{display:flex;gap:10px}
+.who{order:2;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:linear-gradient(#3a93ea,#1758b0);border:3px solid #fff;border-radius:12px;padding:3px 20px;font-size:clamp(16px,calc(var(--bw) * .026),22px);font-weight:800;line-height:1.3;text-transform:uppercase;letter-spacing:.02em;text-shadow:0 2px 0 #0005;box-shadow:0 4px 0 #0d3f80,0 8px 16px #0006}
+.who i{display:inline-block;width:.7em;height:.7em;border-radius:50%;background:var(--pc);border:2px solid #fff;vertical-align:-.02em;margin-right:8px}
+.dice{order:1;display:flex;gap:14px;padding:6px 0 4px}
+.card{order:3}.msg{order:4}.acts{order:5}
 /* Xúc xắc đỏ: mặt trên sáng, cạnh dưới tối tạo cảm giác khối; lăn bằng xoay 3D */
 .dice{perspective:300px}
-.die{width:clamp(36px,calc(var(--bw) * .06),56px);aspect-ratio:1;background:radial-gradient(circle at 30% 25%,#ff6b6b,#e01e2b 55%,#b0101c);border-radius:24%;box-shadow:0 5px 0 #7d0a12,0 8px 10px #0005,inset 0 2px 0 #ffffff55;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:15%}
+.die{width:clamp(44px,calc(var(--bw) * .075),80px);aspect-ratio:1;background:radial-gradient(circle at 30% 25%,#ff6b6b,#e01e2b 55%,#b0101c);border-radius:24%;box-shadow:0 5px 0 #7d0a12,0 8px 10px #0005,inset 0 2px 0 #ffffff55;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:15%}
 .die s{background:#fff;border-radius:50%;margin:13%;visibility:hidden;box-shadow:inset 0 1px 1px #0004}
 .die s.on{visibility:visible}
 .die.spin{animation:spin .6s cubic-bezier(.2,.8,.3,1)}
 .die.spin+.die.spin{animation-delay:.06s}
+.die:first-child{rotate:-9deg}.die+.die{rotate:11deg;translate:0 -12%}
 @keyframes spin{0%{transform:translateY(-60%) rotateX(540deg) rotateZ(-200deg) scale(.7)}70%{transform:translateY(6%) rotateX(-10deg) rotateZ(8deg)}}
-.msg{font-size:15px;max-width:34ch}
-.card{background:#fff;color:#10262d;border-radius:10px;padding:4px 12px;border-left:6px solid #e8364f;font-weight:700;font-size:15px}
+.msg{font-size:15px;max-width:32ch;background:#0b2e1fcc;border-radius:10px;padding:3px 12px;line-height:1.35}
+.card{order:3;background:#fff;color:#10262d;border-radius:10px;padding:4px 12px;border-left:6px solid #e8364f;font-weight:700;font-size:15px}
+.hud button.ghost{background:#fffffff0;color:#1d3b2a;box-shadow:0 3px 0 #0004}
 .acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
 
-/* Thẻ người chơi gọn ở 4 góc, nằm ngoài hình thoi của bàn cờ */
-.pc{position:absolute;display:flex;gap:8px;align-items:center;background:var(--card);border-radius:14px;padding:3px 12px 3px 3px;border:3px solid transparent;box-shadow:0 4px 12px #0004;width:max-content;max-width:min(230px,40vw);z-index:4;transition:border-color .2s}
-.pc .av{width:40px;flex:none;background:color-mix(in srgb,var(--pc) 25%,#fff);border-radius:10px;padding:2px 3px 0}
-.pc b{display:block;font-size:15px;line-height:1.15;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.pc em{display:block;font-style:normal;font-weight:800;font-size:18px;line-height:1.1;color:light-dark(#8a5a00,var(--acc))}
-.pc small{display:block;font-size:13px;color:var(--muted);line-height:1.2;white-space:nowrap}
-.pc.now{border-color:var(--acc)}
-.pc.out{opacity:.45}
-.c0{left:10px;top:10px}.c1{right:10px;top:10px}.c2{right:10px;bottom:10px}.c3{left:10px;bottom:10px}
-.hdr{display:flex;gap:8px;align-items:center;flex:none;white-space:nowrap}
-@media(max-width:480px){h1{font-size:16px;white-space:nowrap}header{padding:0 10px}.hdr button,.logbox summary{padding:0 10px}.hdr .logbox ul{position:fixed;right:10px;top:60px}}
+/* Thẻ người chơi ở 4 góc: ảnh đại diện vuông viền trắng + bảng tên; bên trái xanh, bên phải đỏ (lật ngược) */
+.pc{position:absolute;display:flex;align-items:center;z-index:4;--s1:#2f86e0;--s2:#1550a0;max-width:min(300px,46vw)}
+.c1,.c2{flex-direction:row-reverse;--s1:#ec4a4f;--s2:#a8191f}
+.pc .av{width:64px;height:64px;flex:none;position:relative;z-index:1;border-radius:12px;background:color-mix(in srgb,var(--pc) 30%,#fff7e0);border:4px solid #fff;box-shadow:0 0 0 3px var(--s2),0 4px 10px #0006;display:grid;place-items:end center;overflow:hidden}
+.pc .av svg{width:78%;display:block}
+.pc .info{min-width:0;background:linear-gradient(var(--s1),var(--s2));color:#fff;border:3px solid #fff;border-left:0;border-radius:0 12px 12px 0;margin-left:-6px;padding:4px 14px 5px 16px;box-shadow:0 4px 10px #0005}
+.c1 .info,.c2 .info{border:3px solid #fff;border-right:0;border-radius:12px 0 0 12px;margin:0 -6px 0 0;padding:4px 16px 5px 14px;text-align:right}
+.pc b{display:block;font-size:18px;line-height:1.2;text-transform:uppercase;letter-spacing:.02em;text-shadow:0 2px 0 #0004;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pc em{display:flex;align-items:center;gap:6px;width:max-content;font-style:normal;font-weight:800;font-size:19px;line-height:1.3;color:#ffe27a;background:#0003;border-radius:999px;padding:0 12px 0 3px}
+.c1 em,.c2 em{flex-direction:row-reverse;padding:0 3px 0 12px;margin-left:auto}
+.coin{width:18px;height:18px;flex:none;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff6b8,#f5b301 60%,#b07800);box-shadow:inset 0 0 0 2px #c98d00}
+.pc small{display:block;font-size:13px;color:#ffffffd0;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* thẻ ra tù đang giữ: lá bài nhỏ cạnh bảng tên */
+.pc .tk{width:30px;height:40px;flex:none;margin:0 8px;border-radius:6px;background:linear-gradient(var(--s1),var(--s2));border:2px solid #fff;display:grid;place-items:center;color:#ffd84a;font-size:18px;box-shadow:0 3px 6px #0005;rotate:6deg}
+.pc.now .av{box-shadow:0 0 0 3px #ffc93c,0 0 18px 6px #ffc93cb0}
+.pc.now .info{border-color:#ffe27a}
+.pc.out{opacity:.45;filter:grayscale(.7)}
+.c0{left:12px;top:12px}.c1{right:12px;top:12px}.c2{right:12px;bottom:12px}.c3{left:12px;bottom:12px}
+
+/* Thanh thông tin dưới đáy: tên bàn, vòng, nhật ký, ván mới */
+.bar{position:absolute;left:50%;bottom:0;transform:translateX(-50%);display:flex;align-items:center;background:linear-gradient(#1d4a82,#0c2346);color:#fff;border:2px solid #5b8fd0;border-bottom:0;border-radius:14px 14px 0 0;padding:2px 8px;z-index:6;white-space:nowrap;font-weight:700;font-size:15px;box-shadow:0 -2px 10px #0004}
+.bar>span{padding:0 10px}
+.bar i{width:2px;height:22px;background:#ffffff40;flex:none}
+.bar button,.bar summary{min-height:40px;padding:0 12px;background:none;box-shadow:none;color:#fff;border-radius:10px}
+.bar button:hover,.bar summary:hover{background:#ffffff1a}
 .logbox{position:relative}
-.logbox summary{list-style:none;cursor:pointer;color:#fff;font-weight:700;min-height:44px;display:flex;align-items:center;padding:0 14px;border-radius:12px;box-shadow:inset 0 0 0 2px #fff}
+.logbox summary{list-style:none;cursor:pointer;font-weight:700;display:flex;align-items:center}
 .logbox summary::-webkit-details-marker{display:none}
-.logbox ul{position:absolute;right:0;top:calc(100% + 6px);z-index:20;width:min(360px,90vw);list-style:none;margin:0;padding:8px 14px;max-height:50vh;overflow:auto;font-size:14px;background:var(--card);border-radius:12px;box-shadow:0 8px 20px #0006}
+.logbox ul{position:absolute;left:50%;bottom:calc(100% + 8px);translate:-50% 0;z-index:20;width:min(360px,92vw);list-style:none;margin:0;padding:8px 14px;max-height:50vh;overflow:auto;font-size:14px;font-weight:500;white-space:normal;background:var(--card);color:var(--ink);border-radius:12px;box-shadow:0 8px 20px #0006}
 .logbox li{padding:2px 0;border-bottom:1px solid light-dark(#0001,#fff1)}
 .pc small{display:none}
 @media(min-width:1100px) and (min-height:700px){.pc small{display:block}}
-/* Màn hình dọc (điện thoại, máy tính bảng): bàn cờ lên trên, bảng điều khiển xuống dưới */
-@media(orientation:portrait){.pc{padding-right:8px}.pc .av{width:32px}.pc em{font-size:15px}
-  .hud{top:auto;bottom:66px;transform:translateX(-50%);width:min(360px,calc(100vw - 20px));min-height:200px;justify-content:center}}
+/* Màn hình dọc (điện thoại, máy tính bảng): bàn cờ lên trên, bảng điều khiển xuống dưới, thẻ dưới nằm trên thanh đáy */
+@media(orientation:portrait){.pc .av{width:44px;height:44px;border-width:3px}.pc .info{padding:2px 10px 3px 12px}.c1 .info,.c2 .info{padding:2px 12px 3px 10px}.pc b{font-size:14px}.pc em{font-size:15px}.coin{width:14px;height:14px}.pc .tk{width:22px;height:30px;font-size:14px;margin:0 4px}
+  .c2,.c3{bottom:56px}
+  .hud{top:auto;bottom:130px;transform:translateX(-50%);width:min(360px,calc(100vw - 20px));min-height:200px;justify-content:center;background:#0c3550d9;border:3px solid #ffffff55;border-radius:18px;padding:10px}
+  .bar{width:100%;justify-content:center;border-radius:14px 14px 0 0;font-size:14px}.bar>span{padding:0 6px}.bar button,.bar summary{padding:0 8px}}
 /* Màn hình thấp nằm ngang: thẻ người chơi thành cột trái, bảng điều khiển cột phải, bàn cờ ở giữa */
 @media(max-height:560px) and (orientation:landscape){
-  .stage{--bw:calc(min(calc((100vw - 380px) / 1.42),calc((100dvh - 56px) / .95)) * var(--fit,1))}
-  #cards{position:absolute;left:8px;top:8px;bottom:8px;display:flex;flex-direction:column;gap:6px;z-index:4}
-  .pc{position:static;max-width:170px}.pc .av{width:30px}.pc em{font-size:15px}
-  .hud{left:auto;right:8px;top:50%;transform:translateY(-50%);width:180px}}
+  .stage{--bw:calc(min(calc((100vw - 380px) / 1.42),calc((100dvh - 50px) / .95)) * var(--fit,1))}
+  #cards{position:absolute;left:8px;top:8px;bottom:50px;display:flex;flex-direction:column;gap:6px;z-index:4}
+  .pc{position:static;flex-direction:row;--s1:#2f86e0;--s2:#1550a0;max-width:180px}.c1 .info,.c2 .info{border:3px solid #fff;border-left:0;border-radius:0 12px 12px 0;margin:0 0 0 -6px;padding:1px 10px 2px 12px;text-align:left}.c1 em,.c2 em{flex-direction:row;padding:0 10px 0 3px;margin:0}
+  .pc .av{width:36px;height:36px;border-width:3px}.pc .info{padding:1px 10px 2px 12px}.pc b{font-size:13px}.pc em{font-size:14px}.coin{width:13px;height:13px}.pc .tk{display:none}
+  .hud{left:auto;right:8px;top:calc(50% - 22px);transform:translateY(-50%);width:190px;background:#0c3550d9;border:3px solid #ffffff55;border-radius:18px;padding:8px}
+  .hud .die{width:40px}.hud .who{font-size:14px;padding:2px 10px}}
 
-.setup{background:var(--card);border-radius:18px;padding:24px;max-width:520px;width:calc(100% - 32px);margin:24px auto;display:grid;gap:12px}
+.setup{background:var(--card);border-radius:18px;box-shadow:0 10px 30px #0005;padding:24px;max-width:520px;width:calc(100% - 32px);margin:24px auto;display:grid;gap:12px}
 .setup h2{margin:0;font-size:28px;line-height:1.1}
 .setup label{display:grid;grid-template-columns:40px 1fr;gap:10px;align-items:center}
 .setup p{margin:0;color:var(--muted)}
@@ -109,7 +133,33 @@ input,select{font:inherit;font-size:16px;min-height:44px;padding:6px 12px;border
 </style>
 </head>
 <body>
-<header><h1>Hành Trình Việt Nam</h1><div class="hdr hide" id="hdr"><details class="logbox"><summary>Nhật ký</summary><ul id="log"></ul></details><button class="ghost" id="restart" style="color:#fff">Ván mới</button></div></header>
+<svg class="scene" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <defs>
+    <linearGradient id="sea" x2="0" y2="1"><stop offset="0" stop-color="#74c7e6"/><stop offset="1" stop-color="#3594c6"/></linearGradient>
+    <pattern id="rice" width="46" height="16" patternUnits="userSpaceOnUse" patternTransform="rotate(-16)"><rect width="46" height="16" fill="#8fc44a"/><path d="M0 13Q23 5 46 13" stroke="#cfe581" stroke-width="3.5" fill="none"/></pattern>
+    <filter id="soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="5"/></filter>
+    <g id="karst"><path d="M-34 0C-40-70-30-150 0-160C30-158 40-80 34 0Z" fill="#3f8448"/><path d="M-20-40C-24-90-16-140 0-150C10-140 4-90 2-40Z" fill="#5ca659"/></g>
+    <g id="house"><rect x="-14" y="-18" width="28" height="18" fill="#f4ead2"/><path d="M-18-17L0-32L18-17Z" fill="#c8553d"/><rect x="-4" y="-10" width="8" height="10" fill="#8a5a3a"/></g>
+    <g id="cloud"><ellipse cx="0" cy="0" rx="70" ry="28"/><ellipse cx="-38" cy="6" rx="42" ry="24"/><ellipse cx="40" cy="8" rx="46" ry="22"/><ellipse cx="6" cy="-20" rx="40" ry="26"/></g>
+  </defs>
+  <rect width="1600" height="900" fill="url(#sea)"/>
+  <g stroke="#ffffff60" stroke-width="3" fill="none" stroke-linecap="round"><path d="M700 60q20-8 40 0M940 80q16-6 32 0M520 470q20-8 40 0M1080 450q20-8 40 0M760 850q18-7 36 0M300 640q16-6 32 0M1250 560q18-7 36 0"/></g>
+  <g fill="#5fae4e" stroke="#ead9a2" stroke-width="16" paint-order="stroke">
+    <path d="M0 0H700C660 70 600 110 520 130C430 150 400 230 330 290C260 350 150 350 0 420Z"/>
+    <path d="M1600 0H980C1010 60 1080 110 1170 140C1260 170 1290 250 1360 300C1430 350 1520 360 1600 380Z"/>
+    <path d="M0 900V560C90 590 170 640 230 700C290 760 380 790 470 820C520 840 560 870 580 900Z"/>
+    <path d="M1600 900V600C1500 620 1430 680 1370 740C1310 800 1220 830 1130 860C1090 875 1060 890 1050 900Z"/>
+  </g>
+  <path d="M40 20H560C520 80 450 105 370 130C300 160 250 210 170 250C120 275 80 280 40 285Z" fill="url(#rice)"/>
+  <path d="M1580 640C1500 660 1450 710 1400 760C1350 810 1270 840 1200 870L1580 880Z" fill="url(#rice)"/>
+  <use href="#karst" x="1190" y="170"/><use href="#karst" x="1270" y="230" transform="scale(1)"/><use href="#karst" x="1430" y="200"/><use href="#karst" x="1520" y="290"/><use href="#karst" x="1360" y="300"/>
+  <use href="#karst" x="70" y="760"/><use href="#karst" x="170" y="830"/><use href="#karst" x="330" y="880"/>
+  <use href="#house" x="210" y="300"/><use href="#house" x="250" y="315"/><use href="#house" x="1470" y="340"/><use href="#house" x="1510" y="352"/><use href="#house" x="430" y="850"/><use href="#house" x="1300" y="830"/><use href="#house" x="1340" y="842"/>
+  <g fill="#fff" opacity=".93" filter="url(#soft)">
+    <use href="#cloud" x="300" y="200"/><use href="#cloud" x="1330" y="110"/><use href="#cloud" x="120" y="560"/><use href="#cloud" x="1500" y="690"/><use href="#cloud" x="760" y="890"/><use href="#cloud" x="880" y="10"/><use href="#cloud" x="1560" y="430"/>
+  </g>
+</svg>
+<header><h1>Hành Trình Việt Nam</h1></header>
 
 <form class="setup" id="setup">
   <h2>Chọn người chơi</h2>
@@ -125,6 +175,7 @@ input,select{font:inherit;font-size:16px;min-height:44px;padding:6px 12px;border
   <div class="hud" id="hud" aria-live="polite"></div>
   <div id="cards"></div>
   <div id="fx" aria-hidden="true"></div>
+  <div class="bar"><span>Bàn Việt Nam</span><i></i><span id="round"></span><i></i><details class="logbox"><summary>Nhật ký</summary><ul id="log"></ul></details><i></i><button id="restart">Ván mới</button></div>
 </div>
 
 <script src="rules.js"></script>
@@ -326,8 +377,9 @@ function render() {
     <div class="acts">${actions()}</div>`;
   $('hud').classList.toggle('busy', busy);
   $('cards').innerHTML = (shown || g).players.map((q, k) => `<div class="pc c${k}${k === g.turn && g.phase !== 'over' ? ' now' : ''}${q.out ? ' out' : ''}" style="--pc:${PC[k]}">
-    <span class="av">${chibi(PC[k], k)}</span><span><b>${esc(q.name)}</b><em>${xu(q.cash)}</em>
-    <small>${q.out ? 'Phá sản' : `${(shown || g).owner.filter(o => o === k).length} ô · tài sản ${xu(Rules.worth(shown || g, k))}${q.jail ? ' · trong tù' : ''}${q.jailCard ? ' · thẻ ra tù' : ''}${q.fly ? ' · vé bay' : ''}`}</small></span></div>`).join('');
+    <span class="av">${chibi(PC[k], k)}</span><span class="info"><b>${esc(q.name)}</b><em><i class="coin"></i>${xu(q.cash)} xu</em>
+    <small>${q.out ? 'Phá sản' : `${(shown || g).owner.filter(o => o === k).length} ô · tài sản ${xu(Rules.worth(shown || g, k))}${q.jail ? ' · trong tù' : ''}${q.jailCard ? ' · thẻ ra tù' : ''}${q.fly ? ' · vé bay' : ''}`}</small></span>${q.jailCard && !q.out ? '<span class="tk" title="Thẻ ra tù">★</span>' : ''}</div>`).join('');
+  $('round').textContent = `Vòng ${Math.max(...g.players.map(q => q.laps)) + 1}`;
   $('log').innerHTML = g.log.slice().reverse().map(m => `<li>${esc(m)}</li>`).join('');
   shrinkHud();
   spin = false;
@@ -400,6 +452,7 @@ function avail() {
   const a = { left: s.left + 8, top: s.top + 8, right: s.right - 8, bottom: s.bottom - 8 };
   if (mq.port.matches) { a.top = union('.c0,.c1').bottom + 6; a.bottom = h.top - 6; }
   else if (mq.land.matches) { a.left = $('cards').getBoundingClientRect().right + 6; a.right = h.left - 6; }
+  a.bottom = Math.min(a.bottom, document.querySelector('.bar').getBoundingClientRect().top - 4);
   return a;
 }
 function fit() {
@@ -428,15 +481,20 @@ function shrinkHud() {
   const hud = $('hud');
   hud.style.scale = '';
   if (mq.port.matches || mq.land.matches) return;
-  const things = [...document.querySelectorAll('.tile,.spr:not(.tok)')].map(e => e.getBoundingClientRect());
+  // sân cỏ là hình thoi: đỉnh trong của 4 ô góc (khung chữ nhật của ô nghiêng lấn vào sân nên không dùng được)
+  const [b, l, t, r] = [0, 8, 16, 24].map(i => tileEl(i).getBoundingClientRect());
+  const Q = [[b.left + b.width / 2, b.top], [l.right, l.top + l.height / 2], [t.left + t.width / 2, t.bottom], [r.left, r.top + r.height / 2]];
+  const inside = (x, y) => Q.every(([x1, y1], n) => { const [x2, y2] = Q[(n + 1) % 4]; return (x2 - x1) * (y - y1) - (y2 - y1) * (x - x1) <= 0; });
+  const sprites = [...document.querySelectorAll('.spr:not(.tok)')].map(e => e.getBoundingClientRect());
   for (let s = 1; s >= .6; s -= .05) {
     hud.style.scale = s;
-    const h = hud.getBoundingClientRect();
-    if (!things.some(t => h.left < t.right && t.left < h.right && h.top < t.bottom && t.top < h.bottom)) return;
+    const h = union('#hud > *'); // bảng không có khung, chỉ đo xúc xắc, chữ và nút
+    if ([[h.left, h.top], [h.right, h.top], [h.left, h.bottom], [h.right, h.bottom]].every(([x, y]) => inside(x, y))
+      && !sprites.some(t => h.left < t.right && t.left < h.right && h.top < t.bottom && t.top < h.bottom)) return;
   }
 }
 
-function show(ui) { $('setup').classList.toggle('hide', ui !== 'setup'); $('game').classList.toggle('hide', ui !== 'game'); $('hdr').classList.toggle('hide', ui !== 'game'); }
+function show(ui) { $('setup').classList.toggle('hide', ui !== 'setup'); $('game').classList.toggle('hide', ui !== 'game'); document.querySelector('header').classList.toggle('hide', ui === 'game'); }
 async function begin(state) { await texReady; g = state; busy = false; show('game'); makeTokens(); render(); fit(); render(); }
 
 $('setup').addEventListener('submit', e => {

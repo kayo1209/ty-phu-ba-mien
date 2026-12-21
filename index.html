@@ -364,7 +364,10 @@ function avail() {
 function fit() {
   const st = $('game'), b = $('board'), hud = $('hud');
   st.style.setProperty('--fit', 1); b.style.translate = '0px 0px'; hud.style.left = hud.style.top = hud.style.bottom = hud.style.scale = '';
-  if (mq.port.matches) hud.style.bottom = st.getBoundingClientRect().bottom - union('.c2,.c3').top + 8 + 'px'; // bảng nằm ngay trên 2 thẻ dưới
+  if (mq.port.matches) { // bảng nằm ngay trên 2 thẻ dưới; ván 2 người không có thẻ dưới thì sát đáy
+    const lo = document.querySelector('.c2,.c3') ? union('.c2,.c3').top : st.getBoundingClientRect().bottom - 2;
+    hud.style.bottom = st.getBoundingClientRect().bottom - lo + 8 + 'px';
+  }
   for (let n = 0; n < 3; n++) {
     const a = avail(), u = union('.tile'), lift = b.offsetWidth * .14; // chừa chỗ cho nhà cao + bảng tiền thuê ở hàng xa nhất
     const k = Math.min((a.right - a.left) / (u.right - u.left), (a.bottom - a.top) / (u.bottom - u.top + lift));

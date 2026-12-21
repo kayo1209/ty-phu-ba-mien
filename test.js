@@ -43,7 +43,7 @@ assert.equal(s.players[0].pos, JAIL); assert.equal(s.players[0].jail, 3); assert
 const jailed = (card = false) => { const t = R.newGame(['An', 'Bình']); t.players[0].pos = JAIL; t.players[0].jail = 3; t.players[0].jailCard = card; return t; };
 s = roll(jailed(), 1, 2); assert.equal(s.players[0].jail, 2); assert.equal(s.players[0].pos, JAIL); assert.equal(s.turn, 1);
 // cách 1: ra đôi thì ra tù và đi luôn, không được đổ thêm
-s = roll(jailed(), 2, 2); assert.equal(s.players[0].jail, 0); assert.equal(s.players[0].pos, JAIL + 4); assert.equal(s.doubles, 0);
+s = roll(jailed(), 1, 1); assert.equal(s.players[0].jail, 0); assert.equal(s.players[0].pos, JAIL + 2); // ô bãi biển, tránh ô Sự kiện rút thẻ ngẫu nhiên assert.equal(s.doubles, 0);
 // cách 2: nộp 200 xu rồi được đổ như thường
 s = R.apply(jailed(), { type: 'payJail' });
 assert.equal(s.players[0].jail, 0); assert.equal(s.players[0].cash, 1300); assert.equal(s.turn, 0); assert.equal(s.phase, 'roll');

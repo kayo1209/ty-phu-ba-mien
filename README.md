@@ -12,7 +12,7 @@ Game cờ tỷ phú trên trình duyệt, bàn cờ minh họa 32 ô theo địa
 
 Hình không có dải màu nhóm, nên 8 nhóm đất (2–3 ô liền nhau) do game tự chia, xem `BOARD` trong `rules.js`.
 
-Thứ tự ô trong `BOARD` phải khớp với hình. Đổi hình bàn cờ thì sửa `BOARD`, và trong `index.html` đo lại 4 đỉnh sân cỏ (`FIELD`) cùng độ dày vòng ô (`E`); vị trí từng ô được tính bằng phép chiếu từ 4 điểm đó.
+Bàn cờ là lưới 9×9: 32 ô viền vuông bằng nhau, nghiêng 3D bằng CSS. Khi mở game, `index.html` nắn hình gốc (vẽ phối cảnh, ô góc to hơn) cho khớp lưới bằng phép chiếu từ 4 đỉnh sân cỏ đo trên hình (`FIELD`) và độ dày vòng ô (`E`). Đổi hình bàn cờ thì sửa `BOARD` trong `rules.js` và đo lại 2 giá trị đó.
 
 ## Chạy thử
 

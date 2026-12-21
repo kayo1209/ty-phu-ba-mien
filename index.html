@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Hành Trình Việt Nam</title>
-<meta name="claude:search" content="Trò chơi cờ tỷ phú 2 đến 4 người chơi chuyền tay trên một máy. Bàn cờ minh họa 32 ô địa danh Việt Nam vẽ góc nhìn chéo, nhà và khách sạn mọc lên trên ô, nhân vật chibi đi từng ô, góc nhìn cố định, thẻ người chơi ở bốn góc. Người chơi đổ xúc xắc, mua đất, xây nhà, thu tiền thuê, mua lại đất, mở lễ hội và bay qua sân bay; giống thể loại Monopoly.">
+<meta name="claude:search" content="Trò chơi cờ tỷ phú 2 đến 4 người chơi chuyền tay trên một máy. Bàn cờ minh họa 32 ô vuông địa danh Việt Nam nghiêng 3D nhìn chéo, nhà và khách sạn mọc lên trên ô, nhân vật chibi đi từng ô, góc nhìn cố định, thẻ người chơi ở bốn góc. Người chơi đổ xúc xắc, mua đất, xây nhà, thu tiền thuê, mua lại đất, mở lễ hội và bay qua sân bay; giống thể loại Monopoly.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap">
 <style>
@@ -20,53 +20,49 @@ button:disabled{opacity:.45;cursor:not-allowed}
 button:focus-visible,.tile:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 input,select{font:inherit;font-size:16px;min-height:44px;padding:6px 12px;border-radius:10px;border:2px solid #145234;background:var(--card);color:var(--ink)}
 
-/* Sân khấu: hình bàn cờ đã vẽ sẵn góc nhìn chéo (1672×941), nên không xoay 3D nữa; JS đặt cỡ và vị trí bàn cho vừa khoảng trống. */
-.stage{position:relative;height:calc(100dvh - 56px);min-height:300px;overflow:hidden}
-.board{--bw:900px;position:absolute;left:0;top:0;width:var(--bw);aspect-ratio:1672/941;background:url(assets/board.webp) 0 0/100% 100% no-repeat}
-.hit{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-/* mỗi ô là một hình thoi khớp với ô vẽ trong hình (toạ độ theo pixel của hình) */
-.tile{fill:transparent;stroke:transparent;stroke-width:5;stroke-linejoin:round;cursor:pointer;transition:fill .2s;outline:none}
-.tile:hover{fill:#ffffff38}
-.tile:focus-visible{stroke:var(--acc);stroke-width:9}
-.tile.own{stroke:var(--pc);stroke-width:7;fill:color-mix(in srgb,var(--pc) 22%,transparent)}
-.tile.target{stroke:#fff;stroke-width:7;stroke-dasharray:16 10;animation:pulse .8s infinite alternate}
-@keyframes pulse{to{fill:#ffc93ca0}}
-/* ô người đang tới lượt đứng: viền trắng sáng, nền nhấp nháy màu người chơi */
-.tile.here{stroke:#fff;stroke-width:8;filter:drop-shadow(0 0 8px var(--hc));animation:here 1.1s ease-in-out infinite alternate}
-@keyframes here{to{fill:color-mix(in srgb,var(--hc) 35%,transparent)}}
+/* Sân khấu: camera cố định nhìn chéo. Bàn cờ là lưới 9×9: 32 ô viền vuông bằng nhau, giữa là sân cỏ; nghiêng 3D bằng CSS. */
+.stage{--bw:calc(min(calc((100vw - 24px) / 1.42),calc((100dvh - 56px) / .95),1100px) * var(--fit,1));position:relative;height:calc(100dvh - 56px);min-height:300px;overflow:hidden;perspective:2600px;perspective-origin:50% 40%}
+.board{position:absolute;left:50%;top:50%;width:var(--bw);aspect-ratio:1;margin:calc(var(--bw) / -2) 0 0 calc(var(--bw) / -2);display:grid;grid-template:repeat(9,minmax(0,1fr))/repeat(9,minmax(0,1fr));transform-style:preserve-3d;transform:rotateX(54deg) rotateZ(45deg)}
+/* hình bàn cờ đã nắn phẳng cho khớp lưới; tràn ra ngoài lưới một chút để giữ nhà cao và thành bàn */
+.tex{position:absolute;pointer-events:none;background:0 0/100% 100% no-repeat}
+.tile{position:relative;border-radius:6px;cursor:pointer;transition:background .2s}
+.tile:hover{background:#ffffff30}
+.tile.own{box-shadow:inset 0 0 0 clamp(2px,.35vw,4px) var(--pc);background:color-mix(in srgb,var(--pc) 18%,transparent)}
+.tile.target{outline:3px dashed #fff;outline-offset:-3px;animation:pulse .8s infinite alternate}
+@keyframes pulse{to{background:#ffc93c90}}
+/* ô người đang tới lượt đứng: vòng sáng màu người chơi */
+.tile.here{box-shadow:inset 0 0 0 clamp(2px,.35vw,4px) #fff,0 0 calc(var(--bw) * .02) calc(var(--bw) * .006) var(--hc);animation:here 1.1s ease-in-out infinite alternate}
+@keyframes here{to{background:color-mix(in srgb,var(--hc) 30%,transparent)}}
 /* tiền bay lên trên thẻ người chơi */
 #fx{position:absolute;inset:0;pointer-events:none;z-index:9}
 .money{position:absolute;transform:translate(-50%,-50%);font-weight:800;font-size:22px;padding:0 10px;border-radius:999px;color:#fff;border:2px solid #fff;box-shadow:0 3px 8px #0006;white-space:nowrap;animation:float 1.6s ease-out forwards}
 .money.side-r{transform:translate(0,-50%)}.money.side-l{transform:translate(-100%,-50%)}
 .money.up{background:#1f9d55}.money.down{background:#d7263d}
 @keyframes float{0%{opacity:0;translate:0 10px;scale:.6}15%{opacity:1;translate:0 0;scale:1.1}25%{scale:1}80%{opacity:1}100%{opacity:0;translate:0 -42px}}
-.tag,.fest{position:absolute;transform:translate(-50%,-50%);border-radius:999px;font-weight:800;white-space:nowrap;line-height:1.3;font-size:max(9px,calc(var(--bw) * .0115));box-shadow:0 1px 3px #0005;pointer-events:none}
-.tag{background:#fffdf5f0;color:#3a2a00;padding:0 .5em;border-left:.6em solid var(--gc)}
-.fest{background:#e8364f;color:#fff;padding:0 .45em;border:2px solid #fff;z-index:1}
-
-/* Nhà và nhân vật: đứng thẳng, chân đặt đúng tâm điểm trên ô */
-.pcs{position:absolute;inset:0;pointer-events:none}
-.spr{position:absolute;width:calc(var(--bw) * .04);transform:translate(-50%,-100%)}
+/* Nhà, bảng giá và nhân vật: đặt trên mặt bàn rồi xoay ngược lại để luôn đứng thẳng, quay mặt về camera */
+.pcs{position:absolute;inset:0;transform-style:preserve-3d;pointer-events:none}
+.spr{position:absolute;width:calc(var(--bw) * .078);transform:translate(-50%,-100%) rotateZ(-45deg) rotateX(-54deg);transform-origin:50% 100%}
 .spr svg{display:block;width:100%;height:auto;overflow:visible;filter:drop-shadow(2px 3px 1.5px #0004)}
-.bld{width:calc(var(--bw) * .046)}
-.rent{display:block;width:max-content;margin:0 auto 2px;background:var(--pc);color:#fff;border:2px solid #fff;border-radius:999px;padding:0 .45em;font-weight:800;font-size:max(9px,calc(var(--bw) * .0115));line-height:1.35;box-shadow:0 2px 3px #0005}
+.bld{width:calc(var(--bw) * .085)}
+.rent,.festb{display:block;width:max-content;margin:0 auto 2px;background:var(--pc);color:#fff;border:2px solid #fff;border-radius:999px;padding:0 .45em;font-weight:800;font-size:max(9px,calc(var(--bw) * .019));line-height:1.35;box-shadow:0 2px 3px #0005;text-shadow:0 1px 1px #0006}
+.festb{background:#e8364f}
 .bld.new svg{animation:rise .45s cubic-bezier(.3,1.5,.5,1);transform-origin:50% 100%}
 @keyframes rise{from{transform:scaleY(0)}}
-.tok{width:calc(var(--bw) * .034);transition:left .2s ease-out,top .2s ease-out;z-index:2}
+.tok{width:calc(var(--bw) * .062);transition:left .2s ease-out,top .2s ease-out;z-index:2}
 .tok.now svg{filter:drop-shadow(0 0 4px #fff) drop-shadow(0 0 2px var(--acc))}
 .tok.hop svg{animation:hop .22s ease-out}
 @keyframes hop{50%{transform:translateY(-28%)}}
 .tok.gone{display:none}
 
 /* Bảng điều khiển nằm gọn trong lòng bàn cờ (phần tranh ở giữa, không có ô nào) */
-.hud{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#fffdf5eb;color:#2a1d00;border:3px solid #e2b33c;border-radius:18px;box-shadow:0 8px 24px #0005;display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 14px;text-align:center;width:clamp(220px,calc(var(--bw) * .26),320px);z-index:5}
+.hud{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#fffdf5eb;color:#2a1d00;border:3px solid #e2b33c;border-radius:18px;box-shadow:0 8px 24px #0005;display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 14px;text-align:center;width:clamp(210px,calc(var(--bw) * .3),320px);z-index:5}
 .hud.busy .msg,.hud.busy .acts,.hud.busy .card{display:none}
 .who{font-size:18px;font-weight:800;line-height:1.1;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .who i{display:inline-block;width:.8em;height:.8em;border-radius:50%;background:var(--pc);vertical-align:-.05em;margin-right:6px}
 .dice{display:flex;gap:10px}
 /* Xúc xắc đỏ: mặt trên sáng, cạnh dưới tối tạo cảm giác khối; lăn bằng xoay 3D */
 .dice{perspective:300px}
-.die{width:clamp(36px,calc(var(--bw) * .045),56px);aspect-ratio:1;background:radial-gradient(circle at 30% 25%,#ff6b6b,#e01e2b 55%,#b0101c);border-radius:24%;box-shadow:0 5px 0 #7d0a12,0 8px 10px #0005,inset 0 2px 0 #ffffff55;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:15%}
+.die{width:clamp(36px,calc(var(--bw) * .06),56px);aspect-ratio:1;background:radial-gradient(circle at 30% 25%,#ff6b6b,#e01e2b 55%,#b0101c);border-radius:24%;box-shadow:0 5px 0 #7d0a12,0 8px 10px #0005,inset 0 2px 0 #ffffff55;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:15%}
 .die s{background:#fff;border-radius:50%;margin:13%;visibility:hidden;box-shadow:inset 0 1px 1px #0004}
 .die s.on{visibility:visible}
 .die.spin{animation:spin .6s cubic-bezier(.2,.8,.3,1)}
@@ -99,6 +95,7 @@ input,select{font:inherit;font-size:16px;min-height:44px;padding:6px 12px;border
   .hud{top:auto;bottom:66px;transform:translateX(-50%);width:min(360px,calc(100vw - 20px));min-height:200px;justify-content:center}}
 /* Màn hình thấp nằm ngang: thẻ người chơi thành cột trái, bảng điều khiển cột phải, bàn cờ ở giữa */
 @media(max-height:560px) and (orientation:landscape){
+  .stage{--bw:calc(min(calc((100vw - 380px) / 1.42),calc((100dvh - 56px) / .95)) * var(--fit,1))}
   #cards{position:absolute;left:8px;top:8px;bottom:8px;display:flex;flex-direction:column;gap:6px;z-index:4}
   .pc{position:static;max-width:170px}.pc .av{width:30px}.pc em{font-size:15px}
   .hud{left:auto;right:8px;top:50%;transform:translateY(-50%);width:180px}}
@@ -179,10 +176,23 @@ function building(t, lv, c) {
 $('names').innerHTML = DEF.map((n, i) => `<label><span>${chibi(PC[i], i)}</span><input id="n${i}" value="${i < 2 ? n : ''}" placeholder="${i < 2 ? 'Người chơi ' + (i + 1) : 'Bỏ trống nếu không chơi'}" maxlength="12" aria-label="Người chơi ${i + 1}"></label>`).join('');
 
 // ---------- Bàn cờ ----------
-// Hình vẽ có phối cảnh (cạnh gần dốc hơn cạnh xa), nên dùng phép chiếu 4 điểm thay vì nghiêng đều.
-// 4 đỉnh sân cỏ đo trên hình (hồi quy các cạnh, sai số ~2px): Xuất phát (dưới), Côn Đảo (trái), Sân bay (trên), Lễ hội (phải).
-// Toạ độ logic: sân cỏ là [0,1]², a chạy về phía Côn Đảo, b chạy về phía Lễ hội; mỗi cạnh sân dài đúng 7 ô, vòng ô dày E.
+// Lưới 9×9: ô 0 (Xuất phát) ở góc dưới phải, đi sang trái rồi vòng lên; [hàng, cột] tính từ 1.
+function cell(i) {
+  const k = i % 8;
+  return [[9, 9 - k], [9 - k, 1], [1, 1 + k], [1 + k, 9]][Math.floor(i / 8)];
+}
+const tileEl = i => $('board').querySelector(`[data-i="${i}"]`);
+// tâm ô theo toạ độ mặt bàn (offset* không bị ảnh hưởng bởi transform)
+function center(i, dx = 0) {
+  const t = tileEl(i);
+  return [t.offsetLeft + t.offsetWidth * (.5 + dx), t.offsetTop + t.offsetHeight * .62];
+}
+
+// Ảnh gốc vẽ phối cảnh, ô góc to hơn ô cạnh. Nắn lại một lần khi mở game: mỗi điểm của lưới 9×9 lấy màu từ ảnh
+// qua phép chiếu 4 điểm, nên trong hình mới ô nào cũng vuông và nằm đúng một ô lưới.
+// 4 đỉnh sân cỏ đo trên ảnh: Xuất phát (dưới), Côn Đảo (trái), Sân bay (trên), Lễ hội (phải). Vòng ô dày E (theo cạnh sân = 1).
 const IW = 1672, IH = 941, FIELD = [[832.9, 812.8], [263.9, 461.1], [832.7, 144.4], [1400.7, 464.4]], E = .16;
+const PX = 150, M = .6; // điểm ảnh mỗi ô lưới; phần tràn ra ngoài lưới (tính bằng ô)
 const HM = (() => { // ma trận chiếu hình vuông đơn vị lên tứ giác (Heckbert)
   const [[x0, y0], [x1, y1], [x2, y2], [x3, y3]] = FIELD;
   const dx1 = x1 - x2, dx2 = x3 - x2, dx3 = x0 - x1 + x2 - x3, dy1 = y1 - y2, dy2 = y3 - y2, dy3 = y0 - y1 + y2 - y3, den = dx1 * dy2 - dx2 * dy1;
@@ -190,36 +200,42 @@ const HM = (() => { // ma trận chiếu hình vuông đơn vị lên tứ giác
   return [x1 - x0 + g * x1, x3 - x0 + h * x3, x0, y1 - y0 + g * y1, y3 - y0 + h * y3, y0, g, h];
 })();
 const P = (a, b) => { const w = HM[6] * a + HM[7] * b + 1; return [(HM[0] * a + HM[1] * b + HM[2]) / w, (HM[3] * a + HM[4] * b + HM[5]) / w]; };
-// khung logic [a0, a1, b0, b1] của ô i
-function cellBox(i) {
-  const k = i % 8, side = Math.floor(i / 8);
-  if (k === 0) return [[-E, 0, -E, 0], [1, 1 + E, -E, 0], [1, 1 + E, 1, 1 + E], [-E, 0, 1, 1 + E]][side];
-  const x0 = (k - 1) / 7, x1 = k / 7;
-  return [[x0, x1, -E, 0], [1, 1 + E, x0, x1], [1 - x1, 1 - x0, 1, 1 + E], [-E, 0, 1 - x1, 1 - x0]][side];
-}
-// điểm trên ô i: u chạy dọc theo ô (0..1), t chạy từ mép ngoài (0) vào phía sân cỏ (1)
-function spot(i, u = .5, t = .5) {
-  const k = i % 8, side = Math.floor(i / 8), [a0, a1, b0, b1] = cellBox(i);
-  if (k === 0) return P((a0 + a1) / 2 + (u - .5) * E * .5 * (side % 2 ? -1 : 1), (b0 + b1) / 2 + (u - .5) * E * .5);
-  const along = (k - 1 + u) / 7, depth = E * (1 - t);
-  return side === 0 ? P(along, -depth) : side === 1 ? P(1 + depth, along) : side === 2 ? P(1 - along, 1 + depth) : P(-depth, 1 - along);
-}
-function quad(i) { const [a0, a1, b0, b1] = cellBox(i); return [P(a0, b0), P(a1, b0), P(a1, b1), P(a0, b1)]; }
-const pct = ([x, y]) => `left:${(x / IW * 100).toFixed(3)}%;top:${(y / IH * 100).toFixed(3)}%`;
-const tileEl = i => $('board').querySelector(`[data-i="${i}"]`);
+// u = số ô tính từ góc Xuất phát (0..9) → toạ độ trên sân gốc: ô góc dày E, 7 ô cạnh chia đều [0, 1]
+const axis = u => u < 1 ? (u - 1) * E : u <= 8 ? (u - 1) / 7 : 1 + (u - 8) * E;
+let TEX = '';
+const texReady = (async () => {
+  const img = new Image();
+  img.src = 'assets/board.webp';
+  await img.decode();
+  const src = document.createElement('canvas');
+  src.width = IW; src.height = IH;
+  const sc = src.getContext('2d');
+  sc.drawImage(img, 0, 0, IW, IH);
+  const S = sc.getImageData(0, 0, IW, IH).data, N = Math.round((9 + 2 * M) * PX), out = new ImageData(N, N), O = out.data;
+  for (let py = 0; py < N; py++) {
+    const b = axis(9 - (py / PX - M));
+    for (let px = 0; px < N; px++) {
+      const a = axis(9 - (px / PX - M)), [x, y] = P(a, b);
+      if (x < 0 || y < 0 || x >= IW - 1 || y >= IH - 1) continue;
+      const x0 = x | 0, y0 = y | 0, fx = x - x0, fy = y - y0, i0 = (y0 * IW + x0) * 4, o = (py * N + px) * 4;
+      for (let c = 0; c < 3; c++) // nội suy song tuyến
+        O[o + c] = (S[i0 + c] * (1 - fx) + S[i0 + 4 + c] * fx) * (1 - fy) + (S[i0 + IW * 4 + c] * (1 - fx) + S[i0 + IW * 4 + 4 + c] * fx) * fy;
+      // ngoài vòng ô: bỏ nền be của ảnh, chỉ giữ thành bàn và phần nhà nhô ra
+      const outside = a < -E || b < -E || a > 1 + E || b > 1 + E, d = Math.abs(O[o] - 236) + Math.abs(O[o + 1] - 226) + Math.abs(O[o + 2] - 220);
+      O[o + 3] = outside ? Math.max(0, Math.min(255, (d - 22) * 10)) : 255;
+    }
+  }
+  const cv = document.createElement('canvas');
+  cv.width = cv.height = N;
+  cv.getContext('2d').putImageData(out, 0, 0);
+  TEX = URL.createObjectURL(await new Promise(r => cv.toBlob(r)));
+})();
 
 function tileHTML(t, i) {
-  const o = g.owner[i];
+  const [r, c] = cell(i), o = g.owner[i];
   const here = !busy && g.phase !== 'over' && g.players[g.turn].pos === i;
   const cls = ['tile', o !== null ? 'own' : '', isTarget(i) ? 'target' : '', here ? 'here' : ''].join(' ');
-  return `<polygon class="${cls}" points="${quad(i).map(q => q.map(Math.round).join(',')).join(' ')}" style="${o !== null ? `--pc:${PC[o]};` : ''}${here ? `--hc:${PC[g.turn]}` : ''}" data-i="${i}" tabindex="0" role="button" aria-label="${esc(t.name)}"></polygon>`;
-}
-// giá đất trống và nhãn lễ hội nằm sát mép ngoài ô, chừa chỗ tên địa danh in trên hình
-function tagHTML(t, i) {
-  if (t.kind !== 'land' && t.kind !== 'beach') return '';
-  let h = g.owner[i] === null ? `<span class="tag" style="${pct(spot(i, .5, .22))};--gc:${t.kind === 'land' ? GROUP[t.group] : BEACH}">${xu(t.price)}</span>` : '';
-  if (g.festival === i) h += `<span class="fest" style="${pct(spot(i, .5, .9))}">×${Rules.festX(g)}</span>`;
-  return h;
+  return `<div class="${cls}" style="grid-area:${r}/${c};${o !== null ? `--pc:${PC[o]};` : ''}${here ? `--hc:${PC[g.turn]}` : ''}" data-i="${i}" tabindex="0" role="button" aria-label="${esc(t.name)}"></div>`;
 }
 
 function isTarget(i) {
@@ -239,9 +255,9 @@ function makeTokens() {
   });
 }
 function place(k, i) {
-  const n = g.players.length, [x, y] = spot(i, .5 + (k - (n - 1) / 2) * .24, .62);
-  toks[k].style.left = x / IW * 100 + '%';
-  toks[k].style.top = y / IH * 100 + '%';
+  const n = g.players.length, [x, y] = center(i, (k - (n - 1) / 2) * .2);
+  toks[k].style.left = x + 'px';
+  toks[k].style.top = y + 'px';
 }
 function hop(k) { const el = toks[k]; el.classList.remove('hop'); void el.offsetWidth; el.classList.add('hop'); }
 
@@ -282,15 +298,19 @@ function prompt() {
 function render() {
   const p = g.players[g.turn];
   // mặt bàn: ô + lớp nhà; quân cờ là node giữ nguyên để còn chạy hiệu ứng
-  $('board').innerHTML = `<svg class="hit" viewBox="0 0 ${IW} ${IH}" preserveAspectRatio="none">${g.board.map(tileHTML).join('')}</svg>`
-    + g.board.map(tagHTML).join('') + '<div class="pcs" id="pcs"></div>';
+  const m = -M / 9 * 100 + '%', w = (9 + 2 * M) / 9 * 100 + '%';
+  $('board').innerHTML = `<div class="tex" style="left:${m};top:${m};width:${w};height:${w};background-image:url(${TEX})"></div>`
+    + g.board.map(tileHTML).join('') + '<div class="pcs" id="pcs"></div>';
+  // vị trí nhà cần lưới đã dựng, nên dựng lớp nhà sau khi có ô
   const keys = new Set();
   $('pcs').innerHTML = g.board.map((t, i) => {
-    const o = g.owner[i];
-    if (o === null) return '';
+    if (t.kind !== 'land' && t.kind !== 'beach') return '';
+    const o = g.owner[i], [x, y] = center(i), gc = t.kind === 'land' ? GROUP[t.group] : BEACH;
+    // đất trống: bảng giá màu nhóm đứng trên ô (hình không có dải màu nhóm)
+    if (o === null) return `<div class="spr" style="left:${x}px;top:${y}px;--pc:${gc}"><span class="rent">${xu(t.price)}</span></div>`;
     const key = `${i}-${g.level[i]}-${o}`;
     keys.add(key);
-    return `<div class="spr bld${seen.has(key) ? '' : ' new'}" style="${pct(spot(i, .5, .4))};--pc:${PC[o]}"><span class="rent">${xu(Rules.rent(g, i))}</span>${building(t, g.level[i], PC[o])}</div>`;
+    return `<div class="spr bld${seen.has(key) ? '' : ' new'}" style="left:${x}px;top:${y}px;--pc:${PC[o]}">${g.festival === i ? `<span class="festb">×${Rules.festX(g)}</span>` : ''}<span class="rent">${xu(Rules.rent(g, i))}</span>${building(t, g.level[i], PC[o])}</div>`;
   }).join('');
   seen = keys;
   toks.forEach((el, k) => {
@@ -365,8 +385,8 @@ function money(prev) {
 }
 
 // ---------- Canh bàn cờ cho vừa màn hình ----------
+// Phối cảnh làm cạnh gần to hơn cạnh xa, nên đo vị trí thật của các ô rồi phóng/dời bàn cho vừa khoảng trống.
 const mq = { port: matchMedia('(orientation:portrait)'), land: matchMedia('(max-height:560px) and (orientation:landscape)') };
-const LIFT = .03; // chừa phía trên cho nhà và bảng tiền thuê ở hàng ô xa nhất (tính theo bề rộng bàn)
 function union(sel) {
   const u = { left: 1e9, top: 1e9, right: -1e9, bottom: -1e9 };
   for (const e of document.querySelectorAll(sel)) {
@@ -375,48 +395,49 @@ function union(sel) {
   }
   return u;
 }
+function avail() {
+  const s = $('game').getBoundingClientRect(), h = $('hud').getBoundingClientRect();
+  const a = { left: s.left + 8, top: s.top + 8, right: s.right - 8, bottom: s.bottom - 8 };
+  if (mq.port.matches) { a.top = union('.c0,.c1').bottom + 6; a.bottom = h.top - 6; }
+  else if (mq.land.matches) { a.left = $('cards').getBoundingClientRect().right + 6; a.right = h.left - 6; }
+  return a;
+}
 function fit() {
-  const st = $('game'), b = $('board'), hud = $('hud'), s = st.getBoundingClientRect();
-  hud.style.left = hud.style.top = hud.style.bottom = hud.style.scale = '';
+  const st = $('game'), b = $('board'), hud = $('hud');
+  st.style.setProperty('--fit', 1); b.style.translate = '0px 0px'; hud.style.left = hud.style.top = hud.style.bottom = hud.style.scale = '';
   if (mq.port.matches) { // bảng nằm ngay trên 2 thẻ dưới; ván 2 người không có thẻ dưới thì sát đáy
-    const lo = document.querySelector('.c2,.c3') ? union('.c2,.c3').top : s.bottom - 2;
-    hud.style.bottom = s.bottom - lo + 8 + 'px';
+    const lo = document.querySelector('.c2,.c3') ? union('.c2,.c3').top : st.getBoundingClientRect().bottom - 2;
+    hud.style.bottom = st.getBoundingClientRect().bottom - lo + 8 + 'px';
   }
-  const h = hud.getBoundingClientRect(), a = { left: 8, top: 8, right: s.width - 8, bottom: s.height - 8 };
-  if (mq.port.matches) { a.top = union('.c0,.c1').bottom - s.top + 6; a.bottom = h.top - s.top - 6; }
-  else if (mq.land.matches) { a.left = $('cards').getBoundingClientRect().right - s.left + 6; a.right = h.left - s.left - 6; }
-  const aw = a.right - a.left, ah = a.bottom - a.top, bw = Math.max(200, Math.min(aw, ah / (IH / IW + LIFT)));
-  b.style.setProperty('--bw', bw + 'px');
-  b.style.left = a.left + (aw - bw) / 2 + 'px';
-  b.style.top = a.top + (ah - bw * (IH / IW + LIFT)) / 2 + bw * LIFT + 'px';
-  if (!mq.port.matches && !mq.land.matches) { // bảng điều khiển vào giữa sân cỏ, nhích xuống một chút cho khỏi che hàng nhà phía trên
-    const [x, y] = P(.5, .5), br = b.getBoundingClientRect();
-    hud.style.left = br.left - s.left + x / IW * bw + 'px';
-    hud.style.top = br.top - s.top + y / IH * br.height + 'px';
+  for (let n = 0; n < 3; n++) {
+    const a = avail(), u = union('.tile'), lift = b.offsetWidth * .1; // chừa chỗ cho nhà cao + bảng tiền thuê ở hàng xa nhất
+    a.bottom -= b.offsetWidth * .05; // thành bàn trong hình nhô xuống dưới hàng ô gần nhất
+    const k = Math.min((a.right - a.left) / (u.right - u.left), (a.bottom - a.top) / (u.bottom - u.top + lift));
+    st.style.setProperty('--fit', (parseFloat(st.style.getPropertyValue('--fit')) * k).toFixed(4));
+    const v = union('.tile'), [tx = 0, ty = 0] = (b.style.translate || '0px').split(' ').map(parseFloat);
+    b.style.translate = `${tx + (a.left + a.right) / 2 - (v.left + v.right) / 2}px ${ty + (a.top + lift + a.bottom) / 2 - (v.top + v.bottom) / 2}px`;
+  }
+  if (!mq.port.matches && !mq.land.matches) { // bảng điều khiển vào đúng giữa sân cỏ
+    const s = st.getBoundingClientRect(), c = [0, 8, 16, 24].map(i => tileEl(i).getBoundingClientRect());
+    hud.style.left = c.reduce((x, r) => x + r.left + r.width / 2, 0) / 4 - s.left + 'px';
+    hud.style.top = c.reduce((y, r) => y + r.top + r.height / 2, 0) / 4 - s.top - b.offsetWidth * .02 + 'px';
   }
 }
-// Bảng giữa bàn cờ: nếu nội dung (vd. câu hỏi mua) làm bảng chạm ô hoặc nhà thì thu nhỏ dần, tối đa còn 60%.
-// Ô là hình thoi nên kiểm tra theo hình: 4 góc bảng phải nằm trong tứ giác sân cỏ.
-function inField(x, y) {
-  const br = $('board').getBoundingClientRect(), X = (x - br.left) / br.width * IW, Y = (y - br.top) / br.height * IH;
-  return FIELD.every(([x1, y1], n) => { const [x2, y2] = FIELD[(n + 1) % 4]; return (x2 - x1) * (Y - y1) - (y2 - y1) * (X - x1) >= 0; }); // thứ tự đỉnh đi theo chiều kim đồng hồ trên màn hình
-}
+// Bảng giữa sân cỏ: nếu nội dung (vd. câu hỏi mua) làm bảng chạm ô hoặc nhà thì thu nhỏ dần, tối đa còn 60%.
 function shrinkHud() {
   const hud = $('hud');
   hud.style.scale = '';
   if (mq.port.matches || mq.land.matches) return;
-  const blds = [...document.querySelectorAll('.bld,.tag,.fest')].map(e => e.getBoundingClientRect());
+  const things = [...document.querySelectorAll('.tile,.spr:not(.tok)')].map(e => e.getBoundingClientRect());
   for (let s = 1; s >= .6; s -= .05) {
     hud.style.scale = s;
     const h = hud.getBoundingClientRect();
-    const ok = [[h.left, h.top], [h.right, h.top], [h.left, h.bottom], [h.right, h.bottom]].every(([x, y]) => inField(x, y))
-      && !blds.some(t => h.left < t.right && t.left < h.right && h.top < t.bottom && t.top < h.bottom);
-    if (ok) return;
+    if (!things.some(t => h.left < t.right && t.left < h.right && h.top < t.bottom && t.top < h.bottom)) return;
   }
 }
 
 function show(ui) { $('setup').classList.toggle('hide', ui !== 'setup'); $('game').classList.toggle('hide', ui !== 'game'); $('hdr').classList.toggle('hide', ui !== 'game'); }
-function begin(state) { g = state; busy = false; show('game'); makeTokens(); render(); fit(); render(); }
+async function begin(state) { await texReady; g = state; busy = false; show('game'); makeTokens(); render(); fit(); render(); }
 
 $('setup').addEventListener('submit', e => {
   e.preventDefault();

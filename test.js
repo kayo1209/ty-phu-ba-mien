@@ -3,31 +3,31 @@ const assert = require('assert');
 const R = require('./rules');
 const roll = (s, a, b, rnd) => R.apply(s, { type: 'roll', dice: [a, b] }, rnd);
 const at = name => R.BOARD.findIndex(t => t.name === name);
-const JAIL = at('Côn Đảo'), AIR = at('Sân bay'), FEST = at('Lễ hội');
+const JAIL = at('Đảo hoang'), AIR = at('Sân bay'), FEST = at('Đấu trường'), HN = at('Hà Nội'), HP = at('Hải Phòng');
 
-// Bàn cờ khớp hình: 32 ô, 4 góc, đúng thứ tự trên hình, 4 bãi biển, 8 nhóm màu
+// Bàn cờ khớp ảnh mẫu: 32 ô, 4 góc, đúng thứ tự trên ảnh, 4 bãi biển, 7 nhóm màu
 assert.equal(R.BOARD.length, 32);
-assert.deepEqual([0, 8, 16, 24].map(i => R.BOARD[i].kind), ['start', 'jail', 'airport', 'festival']);
-assert.deepEqual(R.BOARD.map(t => t.name), ['Xuất phát', 'Hồ Gươm', 'Hạ Long', 'Sa Pa', 'Cơ hội', 'Hà Giang', 'Ninh Bình', 'Biển Đồ Sơn',
-  'Côn Đảo', 'Pù Luông', 'Biển Sầm Sơn', 'Phong Nha', 'Sự kiện', 'Huế', 'Hội An', 'Đà Nẵng',
-  'Sân bay', 'Lý Sơn', 'Quy Nhơn', 'Biển Nha Trang', 'Đà Lạt', 'Buôn Ma Thuột', 'Mũi Né', 'Cơ hội',
-  'Lễ hội', 'TP. Hồ Chí Minh', 'Củ Chi', 'Tây Ninh', 'Cần Thơ', 'Sự kiện', 'Thuế', 'Bãi Sao']);
+assert.deepEqual([0, 8, 16, 24].map(i => R.BOARD[i].kind), ['start', 'jail', 'festival', 'airport']);
+assert.deepEqual(R.BOARD.map(t => t.name), ['Bắt đầu', 'Cà Mau', 'Cần Thơ', 'Bến Tre', 'Phú Quốc', 'Vũng Tàu', 'TP. Hồ Chí Minh', 'Cơ hội',
+  'Đảo hoang', 'Nha Trang', 'Đà Lạt', 'Buôn Ma Thuột', 'Cơ hội', 'Hội An', 'Huế', 'Đà Nẵng',
+  'Đấu trường', 'Hạ Long', 'Sa Pa', 'Ninh Bình', 'Cơ hội', 'Hải Phòng', 'Hà Nội', 'Thuế',
+  'Sân bay', 'Vịnh Hạ Long', 'Mũi Né', 'Sầm Sơn', 'Cơ hội', 'Sự kiện', 'Thuế', 'Khu nghỉ dưỡng']);
 assert.equal(R.BOARD.filter(t => t.kind === 'beach').length, 4);
-assert.deepEqual([...Array(8)].map((_, g) => R.BOARD.filter(t => t.group === g).length), [2, 3, 2, 3, 2, 3, 2, 2]);
+assert.deepEqual([...Array(7)].map((_, g) => R.BOARD.filter(t => t.group === g).length), [3, 2, 2, 3, 3, 2, 2]);
 
-// Mua đất: Hồ Gươm (ô 1) giá 60
+// Mua đất: Cà Mau (ô 1) giá 8, đúng số in trên ảnh
 let s = roll(R.newGame(['An', 'Bình']), 0, 1);
 assert.equal(s.phase, 'decide'); assert.equal(s.pending.type, 'buy');
 s = R.apply(s, { type: 'accept' });
-assert.equal(s.owner[1], 0); assert.equal(s.players[0].cash, 1440); assert.equal(s.turn, 1);
+assert.equal(s.owner[1], 0); assert.equal(s.players[0].cash, 1492); assert.equal(s.turn, 1);
 assert.strictEqual(R.apply(s, { type: 'accept' }), s);     // lệnh sai phase bị bỏ qua
 
 // Trả tiền thuê rồi được hỏi mua lại với giá gấp đôi
 s = roll(s, 0, 1);
-assert.equal(s.players[1].cash, 1500 - 9);                  // 60 × 0.15
-assert.equal(s.pending.type, 'buyout'); assert.equal(s.pending.cost, 120);
+assert.equal(s.players[1].cash, 1500 - 1);                  // 8 × 0.15 làm tròn
+assert.equal(s.pending.type, 'buyout'); assert.equal(s.pending.cost, 16);
 
-// Qua Xuất phát +300
+// Qua Bắt đầu +300
 s = R.newGame(['An', 'Bình']); s.players[0].pos = 30;
 s = roll(s, 1, 2);                                          // 30 → 1
 assert.equal(s.players[0].pos, 1); assert.equal(s.players[0].cash, 1800); assert.equal(s.players[0].laps, 1);
@@ -43,7 +43,7 @@ assert.equal(s.players[0].pos, JAIL); assert.equal(s.players[0].jail, 3); assert
 const jailed = (card = false) => { const t = R.newGame(['An', 'Bình']); t.players[0].pos = JAIL; t.players[0].jail = 3; t.players[0].jailCard = card; return t; };
 s = roll(jailed(), 1, 2); assert.equal(s.players[0].jail, 2); assert.equal(s.players[0].pos, JAIL); assert.equal(s.turn, 1);
 // cách 1: ra đôi thì ra tù và đi luôn, không được đổ thêm
-s = roll(jailed(), 1, 1); assert.equal(s.players[0].jail, 0); assert.equal(s.players[0].pos, JAIL + 2); // ô bãi biển, tránh ô Sự kiện rút thẻ ngẫu nhiên assert.equal(s.doubles, 0);
+s = roll(jailed(), 1, 1); assert.equal(s.players[0].jail, 0); assert.equal(s.players[0].pos, JAIL + 2); // ô đất, tránh ô Cơ hội rút thẻ ngẫu nhiên assert.equal(s.doubles, 0);
 // cách 2: nộp 200 xu rồi được đổ như thường
 s = R.apply(jailed(), { type: 'payJail' });
 assert.equal(s.players[0].jail, 0); assert.equal(s.players[0].cash, 1300); assert.equal(s.turn, 0); assert.equal(s.phase, 'roll');
@@ -59,55 +59,56 @@ s = roll(s, 1, 2); assert.equal(s.players[0].jail, 3); assert.equal(s.players[0]
 // ngoài tù thì không có lệnh ra tù
 s = R.newGame(['An', 'Bình']); assert.strictEqual(R.apply(s, { type: 'payJail' }), s);
 
-// Đủ nhóm màu thì tiền thuê ×2
-s = R.newGame(['An', 'Bình']); s.owner[1] = 0;
-assert.equal(R.rent(s, 1), 9); s.owner[2] = 0; assert.equal(R.rent(s, 1), 18);
+// Đủ nhóm màu thì tiền thuê ×2 (Hà Nội 520 × 0.15 = 78)
+s = R.newGame(['An', 'Bình']); s.owner[HN] = 0;
+assert.equal(R.rent(s, HN), 78); s.owner[HP] = 0; assert.equal(R.rent(s, HN), 156);
 
 // Lễ hội: trả 50 xu, ×1.8; chọn lại đúng ô đó thì ×2.0, ×2.2; chọn ô khác thì về ×1.8
 const toFest = t => { t.players[t.turn].pos = FEST - 4; return roll(t, 1, 3); };
-s = R.newGame(['An', 'Bình']); s.owner[1] = s.owner[2] = 0;
+s = R.newGame(['An', 'Bình']); s.owner[HN] = s.owner[HP] = 0;
 s = toFest(s); assert.equal(s.phase, 'pick');
 assert.strictEqual(R.apply(s, { type: 'pick', tile: 3 }), s);                // không phải đất của mình
-s = R.apply(s, { type: 'pick', tile: 1 });
-assert.equal(s.players[0].cash, 1450); assert.equal(s.festival, 1); assert.equal(R.festX(s), '1.8');
-assert.equal(R.rent(s, 1), Math.round(18 * 1.8));
-s.turn = 0; s = R.apply(toFest(s), { type: 'pick', tile: 1 }); assert.equal(R.festX(s), '2.0'); assert.equal(R.rent(s, 1), 36);
-s.turn = 0; s = R.apply(toFest(s), { type: 'pick', tile: 1 }); assert.equal(R.festX(s), '2.2'); assert.equal(R.rent(s, 1), Math.round(18 * 2.2));
-s.turn = 0; s = R.apply(toFest(s), { type: 'pick', tile: 2 }); assert.equal(s.festival, 2); assert.equal(R.festX(s), '1.8'); assert.equal(R.rent(s, 1), 18);
+s = R.apply(s, { type: 'pick', tile: HN });
+assert.equal(s.players[0].cash, 1450); assert.equal(s.festival, HN); assert.equal(R.festX(s), '1.8');
+assert.equal(R.rent(s, HN), Math.round(156 * 1.8));
+s.turn = 0; s = R.apply(toFest(s), { type: 'pick', tile: HN }); assert.equal(R.festX(s), '2.0'); assert.equal(R.rent(s, HN), 312);
+s.turn = 0; s = R.apply(toFest(s), { type: 'pick', tile: HN }); assert.equal(R.festX(s), '2.2'); assert.equal(R.rent(s, HN), Math.round(156 * 2.2));
+s.turn = 0; s = R.apply(toFest(s), { type: 'pick', tile: HP }); assert.equal(s.festival, HP); assert.equal(R.festX(s), '1.8'); assert.equal(R.rent(s, HN), 156);
 // bỏ qua thì không mất tiền; thiếu 50 xu thì không được hỏi
 s.turn = 0; const c0 = s.players[0].cash; s = R.apply(toFest(s), { type: 'pick', tile: null }); assert.equal(s.players[0].cash, c0);
-s = R.newGame(['An', 'Bình']); s.owner[1] = 0; s.players[0].cash = 40; s = toFest(s); assert.equal(s.phase, 'roll'); assert.equal(s.players[0].cash, 40);
+s = R.newGame(['An', 'Bình']); s.owner[HN] = 0; s.players[0].cash = 40; s = toFest(s); assert.equal(s.phase, 'roll'); assert.equal(s.players[0].cash, 40);
 
 // Bãi biển: tiền thuê theo số bãi đang có; lễ hội cũng nhân được
-s = R.newGame(['An', 'Bình']); s.owner[7] = s.owner[10] = s.owner[19] = 0;
-assert.equal(R.rent(s, 7), 200); s.festival = 7; s.fest10 = 18; assert.equal(R.rent(s, 7), 360);
+const BEACHES = R.BOARD.map((t, j) => t.kind === 'beach' ? j : -1).filter(j => j >= 0);
+assert.deepEqual(BEACHES.map(j => R.BOARD[j].name), ['Phú Quốc', 'Nha Trang', 'Mũi Né', 'Sầm Sơn']);
+s = R.newGame(['An', 'Bình']); BEACHES.slice(0, 3).forEach(j => { s.owner[j] = 0; });
+assert.equal(R.rent(s, 4), 200); s.festival = 4; s.fest10 = 18; assert.equal(R.rent(s, 4), 360);
 
 // Sân bay: lượt sau trả 25 xu bay tới đất trống; không bay vào đất người khác hay ô góc
 s = R.newGame(['An', 'Bình']); s.players[0].pos = AIR - 4; s = roll(s, 1, 3);
 assert.equal(s.players[0].fly, true); s.turn = 0; s.owner[3] = 1;
 assert.strictEqual(R.apply(s, { type: 'fly', tile: 3 }), s);                 // đất của Bình
-assert.strictEqual(R.apply(s, { type: 'fly', tile: 0 }), s);                 // ô Xuất phát
-assert.strictEqual(R.apply(s, { type: 'fly', tile: FEST }), s);              // ô Lễ hội
+assert.strictEqual(R.apply(s, { type: 'fly', tile: 0 }), s);                 // ô Bắt đầu
+assert.strictEqual(R.apply(s, { type: 'fly', tile: FEST }), s);              // ô Đấu trường
 const poor = structuredClone(s); poor.players[0].cash = 20; assert.strictEqual(R.apply(poor, { type: 'fly', tile: 2 }), poor);
-s = R.apply(s, { type: 'fly', tile: 2 });                                    // qua Xuất phát: +300 −25
+s = R.apply(s, { type: 'fly', tile: 2 });                                    // qua Bắt đầu: +300 −25
 assert.equal(s.players[0].pos, 2); assert.equal(s.players[0].cash, 1775); assert.equal(s.pending.type, 'buy'); assert.equal(s.players[0].fly, false);
 
 // Thiếu tiền thì bán đất 75%, vẫn thiếu thì phá sản và người còn lại thắng
 s = R.newGame(['An', 'Bình']);
-const ct = at('Cần Thơ');
-s.owner[ct] = 1; s.level[ct] = 4;                         // khách sạn của Bình: thuê 400 × 3.2 = 1280
-s.players[0].cash = 100; s.owner[1] = 0;                  // An có 100 xu + Hồ Gươm (bán được 45)
-s.players[0].pos = ct - 4; s = roll(s, 2, 2);
+s.owner[HN] = 1; s.level[HN] = 4;                         // khách sạn của Bình: thuê 520 × 3.2 = 1664
+s.players[0].cash = 100; s.owner[1] = 0;                  // An có 100 xu + Cà Mau (bán được 6)
+s.players[0].pos = HN - 4; s = roll(s, 2, 2);
 assert.equal(s.players[0].out, true); assert.equal(s.owner[1], null);
-assert.equal(s.players[1].cash, 1500 + 145); assert.equal(s.phase, 'over'); assert.equal(s.winner, 1);
+assert.equal(s.players[1].cash, 1500 + 106); assert.equal(s.phase, 'over'); assert.equal(s.winner, 1);
 
 // Thắng khi có cả 4 bãi biển
-s = R.newGame(['An', 'Bình', 'Chi']); s.owner[7] = s.owner[10] = s.owner[19] = 0;
-s.players[0].pos = 29; s = roll(s, 1, 1); s = R.apply(s, { type: 'accept' });
+s = R.newGame(['An', 'Bình', 'Chi']); BEACHES.slice(0, 3).forEach(j => { s.owner[j] = 0; });
+s.players[0].pos = BEACHES[3] - 2; s = roll(s, 1, 1); s = R.apply(s, { type: 'accept' });
 assert.equal(s.phase, 'over'); assert.equal(s.winner, 0);
 
-// Ô cơ hội: thẻ "về Xuất phát" (thẻ số 2)
-s = R.newGame(['An', 'Bình']); s = roll(s, 1, 3, () => 2 / 7);
+// Ô cơ hội (ô 7): thẻ "về Bắt đầu" (thẻ số 2)
+s = R.newGame(['An', 'Bình']); s = roll(s, 3, 4, () => 2 / 7);
 assert.equal(s.players[0].pos, 0); assert.equal(s.players[0].cash, 1800);
 
 // Chơi ngẫu nhiên 300 ván, không được lỗi và tiền không bao giờ âm

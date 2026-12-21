@@ -6,23 +6,24 @@ const Rules = (() => {
   const LEVELS = ['Đất trống', 'Nhà nhỏ', 'Nhà lầu', 'Biệt thự', 'Khách sạn'];
 
   const L = (name, group, price) => ({ kind: 'land', name, group, price });
-  const B = name => ({ kind: 'beach', name, price: 200 });
+  const B = (name, price) => ({ kind: 'beach', name, price });
   const C = (name = 'Cơ hội') => ({ kind: 'chance', name });
-  // Đúng thứ tự ô trên hình assets/board.webp (bàn 32 ô): bắt đầu từ Xuất phát (góc dưới), đi lên mép trái tới Côn Đảo,
-  // rồi lên Sân bay (góc trên), xuống Lễ hội (góc phải), về lại Xuất phát. Hình không in nhóm màu nên nhóm do game tự đặt.
+  // Đúng thứ tự ô trên ảnh mẫu assets/scene.webp (bàn 32 ô): bắt đầu từ Bắt đầu (góc dưới), đi lên mép trái tới Đảo hoang,
+  // rồi lên Đấu trường lễ hội (góc trên), xuống Sân bay (góc phải), về lại Bắt đầu. Giá lấy đúng số in trên ảnh (K = xu);
+  // nhóm màu theo dải màu in trên ô. Khu nghỉ dưỡng không in giá nên game tự đặt 400.
   // shortcut: ô Sự kiện rút chung bộ thẻ với Cơ hội; tách bộ thẻ riêng khi cần
   const BOARD = [
-    { kind: 'start', name: 'Xuất phát' }, L('Hồ Gươm', 0, 60), L('Hạ Long', 0, 80), L('Sa Pa', 1, 100), C(), L('Hà Giang', 1, 100), L('Ninh Bình', 1, 120), B('Biển Đồ Sơn'),
-    { kind: 'jail', name: 'Côn Đảo' }, L('Pù Luông', 2, 140), B('Biển Sầm Sơn'), L('Phong Nha', 2, 160), C('Sự kiện'), L('Huế', 3, 180), L('Hội An', 3, 200), L('Đà Nẵng', 3, 220),
-    { kind: 'airport', name: 'Sân bay' }, L('Lý Sơn', 4, 240), L('Quy Nhơn', 4, 260), B('Biển Nha Trang'), L('Đà Lạt', 5, 280), L('Buôn Ma Thuột', 5, 300), L('Mũi Né', 5, 300), C(),
-    { kind: 'festival', name: 'Lễ hội' }, L('TP. Hồ Chí Minh', 6, 340), L('Củ Chi', 6, 340), L('Tây Ninh', 7, 380), L('Cần Thơ', 7, 400), C('Sự kiện'), { kind: 'tax', name: 'Thuế' }, B('Bãi Sao'),
+    { kind: 'start', name: 'Bắt đầu' }, L('Cà Mau', 0, 8), L('Cần Thơ', 0, 25), L('Bến Tre', 0, 40), B('Phú Quốc', 120), L('Vũng Tàu', 1, 75), L('TP. Hồ Chí Minh', 1, 160), C(),
+    { kind: 'jail', name: 'Đảo hoang' }, B('Nha Trang', 180), L('Đà Lạt', 2, 210), L('Buôn Ma Thuột', 2, 135), C(), L('Hội An', 3, 250), L('Huế', 3, 290), L('Đà Nẵng', 3, 320),
+    { kind: 'festival', name: 'Đấu trường' }, L('Hạ Long', 4, 450), L('Sa Pa', 4, 360), L('Ninh Bình', 4, 390), C(), L('Hải Phòng', 5, 410), L('Hà Nội', 5, 520), { kind: 'tax', name: 'Thuế' },
+    { kind: 'airport', name: 'Sân bay' }, L('Vịnh Hạ Long', 6, 350), B('Mũi Né', 220), B('Sầm Sơn', 180), C(), C('Sự kiện'), { kind: 'tax', name: 'Thuế' }, L('Khu nghỉ dưỡng', 6, 400),
   ];
   const JAIL = BOARD.findIndex(t => t.kind === 'jail');
 
   const CARDS = [
     { text: 'Trúng xổ số: +150 xu', run: (s, p) => { p.cash += 150; } },
     { text: 'Sửa xe máy: −100 xu', run: s => pay(s, s.turn, null, 100) },
-    { text: 'Về ô Xuất phát', run: (s, p) => moveTo(s, p, 0) },
+    { text: 'Về ô Bắt đầu', run: (s, p) => moveTo(s, p, 0) },
     { text: 'Vượt đèn đỏ: vào tù', run: (s, p) => goJail(s, p) },
     { text: 'Sinh nhật: mỗi người tặng bạn 50 xu', run: s => s.players.forEach((q, k) => { if (k !== s.turn && !q.out) pay(s, k, s.turn, 50); }) },
     { text: 'Động đất: công trình cao nhất của đối thủ mất 1 bậc', run: s => {
@@ -48,7 +49,7 @@ const Rules = (() => {
   const value = (s, i) => s.board[i].price + s.level[i] * upCost(s.board[i]);
   const worth = (s, k) => s.players[k].cash + s.owner.reduce((sum, o, i) => sum + (o === k ? value(s, i) : 0), 0);
   const fullGroup = (s, g, k) => s.board.every((b, j) => b.kind !== 'land' || b.group !== g || s.owner[j] === k);
-  const canUpgrade = (s, p, i) => s.level[i] < MAX_LV && (s.level[i] + 1 < MAX_LV || p.laps > 0); // khách sạn: phải qua Xuất phát 1 lần
+  const canUpgrade = (s, p, i) => s.level[i] < MAX_LV && (s.level[i] + 1 < MAX_LV || p.laps > 0); // khách sạn: phải qua Bắt đầu 1 lần
 
   function rent(s, i) {
     const t = s.board[i], o = s.owner[i];
@@ -137,14 +138,14 @@ const Rules = (() => {
   }
 
   function moveTo(s, p, to) {
-    if (to < p.pos) { p.cash += START_BONUS; p.laps++; log(s, `${p.name} qua Xuất phát +${START_BONUS}`); }
+    if (to < p.pos) { p.cash += START_BONUS; p.laps++; log(s, `${p.name} qua Bắt đầu +${START_BONUS}`); }
     p.pos = to;
   }
 
   // thẻ ra tù không tự dùng: tới lượt người chơi chọn đổ đôi, dùng thẻ hoặc nộp tiền
   function goJail(s, p) {
     s.doubles = 0; p.pos = JAIL; p.fly = false;
-    p.jail = JAIL_TURNS; log(s, `${p.name} bị giam ở Côn Đảo`);
+    p.jail = JAIL_TURNS; log(s, `${p.name} bị giam ở ${s.board[JAIL].name}`);
   }
   // bay: phải đủ tiền, chỉ tới đất trống (chưa ai mua)
   const canFly = (s, p, i) => p.fly && p.cash >= FLY_COST && !!s.board[i] && ['land', 'beach'].includes(s.board[i].kind) && s.owner[i] === null;

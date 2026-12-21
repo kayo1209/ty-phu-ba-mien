@@ -55,7 +55,7 @@ input,select{font:inherit;font-size:16px;min-height:44px;padding:6px 12px;border
 .tok.gone{display:none}
 
 /* Nền phong cảnh: sông, ruộng bậc thang, núi đá vôi, mây (SVG tự vẽ), nằm sau mọi thứ */
-.scene{position:fixed;inset:0;width:100%;height:100%;z-index:-1}
+.scene-bg{position:fixed;inset:-40px;z-index:-1;background:url(assets/scene.webp) center/cover;filter:blur(14px) brightness(.85)}
 
 /* Bảng điều khiển giữa sân cỏ: xúc xắc to, nút "lượt của …", lời nhắc và nút bấm; không khung để thấy sân cỏ */
 .hud{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;width:clamp(260px,calc(var(--bw) * .44),430px);z-index:5;color:#fff}
@@ -73,9 +73,10 @@ input,select{font:inherit;font-size:16px;min-height:44px;padding:6px 12px;border
 .die.spin+.die.spin{animation-delay:.06s}
 .die:first-child{rotate:-9deg}.die+.die{rotate:11deg;translate:0 -12%}
 @keyframes spin{0%{transform:translateY(-60%) rotateX(540deg) rotateZ(-200deg) scale(.7)}70%{transform:translateY(6%) rotateX(-10deg) rotateZ(8deg)}}
-.msg{font-size:15px;max-width:32ch;background:#0b2e1fcc;border-radius:10px;padding:3px 12px;line-height:1.35}
+.msg{font-size:14px;max-width:30ch;background:#0b2e1fcc;border-radius:10px;padding:3px 12px;line-height:1.35}
 .card{order:3;background:#fff;color:#10262d;border-radius:10px;padding:4px 12px;border-left:6px solid #e8364f;font-weight:700;font-size:15px}
 .hud button.ghost{background:#fffffff0;color:#1d3b2a;box-shadow:0 3px 0 #0004}
+.hud button{min-height:40px;padding:4px 14px}
 .acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
 
 /* Thẻ người chơi ở 4 góc: ảnh đại diện vuông viền trắng + bảng tên; bên trái xanh, bên phải đỏ (lật ngược) */
@@ -92,9 +93,11 @@ input,select{font:inherit;font-size:16px;min-height:44px;padding:6px 12px;border
 .pc small{display:block;font-size:13px;color:#ffffffd0;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* thẻ ra tù đang giữ: lá bài nhỏ cạnh bảng tên */
 .pc .tk{width:30px;height:40px;flex:none;margin:0 8px;border-radius:6px;background:linear-gradient(var(--s1),var(--s2));border:2px solid #fff;display:grid;place-items:center;color:#ffd84a;font-size:18px;box-shadow:0 3px 6px #0005;rotate:6deg}
+@media(orientation:portrait),(max-height:560px){.pc .tk.no{display:none}}
 .pc.now .av{box-shadow:0 0 0 3px #ffc93c,0 0 18px 6px #ffc93cb0}
 .pc.now .info{border-color:#ffe27a}
 .pc.out{opacity:.45;filter:grayscale(.7)}
+.pc.empty{display:none}
 .c0{left:12px;top:12px}.c1{right:12px;top:12px}.c2{right:12px;bottom:12px}.c3{left:12px;bottom:12px}
 
 /* Thanh thông tin dưới đáy: tên bàn, vòng, nhật ký, ván mới */
@@ -124,6 +127,27 @@ input,select{font:inherit;font-size:16px;min-height:44px;padding:6px 12px;border
   .hud{left:auto;right:8px;top:calc(50% - 22px);transform:translateY(-50%);width:190px;background:#0c3550d9;border:3px solid #ffffff55;border-radius:18px;padding:8px}
   .hud .die{width:40px}.hud .who{font-size:14px;padding:2px 10px}}
 
+/* Màn ngang đủ cao: cả màn chơi là khung 1344×756 lấy thẳng từ ảnh mẫu (phong cảnh, khung thẻ, thanh đáy),
+   phóng to/thu nhỏ đều theo cửa sổ; thẻ người chơi và thanh đáy thật đặt chồng khít lên chỗ tương ứng trong ảnh.
+   Bàn cờ là chính bàn vẽ trong ảnh: lưới ô trong suốt đặt khít lên trên (ô góc rộng 1.68 ô cạnh như trong ảnh), chỉ thêm nhà, giá, quân. */
+@media(orientation:landscape) and (min-height:561px){
+  .stage{position:fixed;left:50%;top:50%;width:1344px;height:756px;min-height:0;--bw:calc(820px * var(--fit,1));transform:translate(-50%,-50%) scale(var(--k,1));background:url(assets/scene.webp) 0 0/100% 100%;box-shadow:0 0 50px #0009;perspective:none} /* bàn trong ảnh gần như không phối cảnh */
+  .tex{display:none}
+  .board{grid-template:1.68fr repeat(7,1fr) 1.68fr/1.68fr repeat(7,1fr) 1.68fr;transform:rotateX(56.2deg) rotateZ(45deg)}
+  .spr{transform:translate(-50%,-100%) rotateZ(-45deg) rotateX(-56.2deg)}
+  /* bảng điều khiển che đúng xúc xắc và nhãn "Lượt của bạn" vẽ sẵn giữa sân */
+  .hud{left:672px;top:424px;width:236px;min-height:232px;justify-content:center;background:#123826;border:3px solid #ffffff66;border-radius:24px;padding:10px;box-sizing:border-box}
+  .hud .msg{background:none;padding:0}
+  .c0{left:16px;top:16px}.c1{right:16px;top:16px}.c2{right:16px;bottom:14px}.c3{left:16px;bottom:14px}
+  .pc{max-width:none}
+  .pc .av{width:86px;height:86px}
+  .pc .info{width:184px;height:72px;display:flex;flex-direction:column;justify-content:center}
+  .pc b{font-size:19px}.pc em{font-size:19px}.pc small{display:block;font-size:12px}
+  /* lá bài luôn hiện để che lá bài vẽ sẵn trong ảnh; mờ khi chưa có thẻ ra tù */
+  .pc .tk{width:44px;height:58px;margin:0 2px;font-size:22px}
+  .pc .tk.no{display:grid;filter:grayscale(.6) brightness(.8);color:#ffffff70}
+  .pc.empty{display:flex;--pc:#9aa;filter:grayscale(1) brightness(.85)}
+  .bar{min-width:380px;justify-content:center;font-size:16px}}
 .setup{background:var(--card);border-radius:18px;box-shadow:0 10px 30px #0005;padding:24px;max-width:520px;width:calc(100% - 32px);margin:24px auto;display:grid;gap:12px}
 .setup h2{margin:0;font-size:28px;line-height:1.1}
 .setup label{display:grid;grid-template-columns:40px 1fr;gap:10px;align-items:center}
@@ -133,32 +157,7 @@ input,select{font:inherit;font-size:16px;min-height:44px;padding:6px 12px;border
 </style>
 </head>
 <body>
-<svg class="scene" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-  <defs>
-    <linearGradient id="sea" x2="0" y2="1"><stop offset="0" stop-color="#74c7e6"/><stop offset="1" stop-color="#3594c6"/></linearGradient>
-    <pattern id="rice" width="46" height="16" patternUnits="userSpaceOnUse" patternTransform="rotate(-16)"><rect width="46" height="16" fill="#8fc44a"/><path d="M0 13Q23 5 46 13" stroke="#cfe581" stroke-width="3.5" fill="none"/></pattern>
-    <filter id="soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="5"/></filter>
-    <g id="karst"><path d="M-34 0C-40-70-30-150 0-160C30-158 40-80 34 0Z" fill="#3f8448"/><path d="M-20-40C-24-90-16-140 0-150C10-140 4-90 2-40Z" fill="#5ca659"/></g>
-    <g id="house"><rect x="-14" y="-18" width="28" height="18" fill="#f4ead2"/><path d="M-18-17L0-32L18-17Z" fill="#c8553d"/><rect x="-4" y="-10" width="8" height="10" fill="#8a5a3a"/></g>
-    <g id="cloud"><ellipse cx="0" cy="0" rx="70" ry="28"/><ellipse cx="-38" cy="6" rx="42" ry="24"/><ellipse cx="40" cy="8" rx="46" ry="22"/><ellipse cx="6" cy="-20" rx="40" ry="26"/></g>
-  </defs>
-  <rect width="1600" height="900" fill="url(#sea)"/>
-  <g stroke="#ffffff60" stroke-width="3" fill="none" stroke-linecap="round"><path d="M700 60q20-8 40 0M940 80q16-6 32 0M520 470q20-8 40 0M1080 450q20-8 40 0M760 850q18-7 36 0M300 640q16-6 32 0M1250 560q18-7 36 0"/></g>
-  <g fill="#5fae4e" stroke="#ead9a2" stroke-width="16" paint-order="stroke">
-    <path d="M0 0H700C660 70 600 110 520 130C430 150 400 230 330 290C260 350 150 350 0 420Z"/>
-    <path d="M1600 0H980C1010 60 1080 110 1170 140C1260 170 1290 250 1360 300C1430 350 1520 360 1600 380Z"/>
-    <path d="M0 900V560C90 590 170 640 230 700C290 760 380 790 470 820C520 840 560 870 580 900Z"/>
-    <path d="M1600 900V600C1500 620 1430 680 1370 740C1310 800 1220 830 1130 860C1090 875 1060 890 1050 900Z"/>
-  </g>
-  <path d="M40 20H560C520 80 450 105 370 130C300 160 250 210 170 250C120 275 80 280 40 285Z" fill="url(#rice)"/>
-  <path d="M1580 640C1500 660 1450 710 1400 760C1350 810 1270 840 1200 870L1580 880Z" fill="url(#rice)"/>
-  <use href="#karst" x="1190" y="170"/><use href="#karst" x="1270" y="230" transform="scale(1)"/><use href="#karst" x="1430" y="200"/><use href="#karst" x="1520" y="290"/><use href="#karst" x="1360" y="300"/>
-  <use href="#karst" x="70" y="760"/><use href="#karst" x="170" y="830"/><use href="#karst" x="330" y="880"/>
-  <use href="#house" x="210" y="300"/><use href="#house" x="250" y="315"/><use href="#house" x="1470" y="340"/><use href="#house" x="1510" y="352"/><use href="#house" x="430" y="850"/><use href="#house" x="1300" y="830"/><use href="#house" x="1340" y="842"/>
-  <g fill="#fff" opacity=".93" filter="url(#soft)">
-    <use href="#cloud" x="300" y="200"/><use href="#cloud" x="1330" y="110"/><use href="#cloud" x="120" y="560"/><use href="#cloud" x="1500" y="690"/><use href="#cloud" x="760" y="890"/><use href="#cloud" x="880" y="10"/><use href="#cloud" x="1560" y="430"/>
-  </g>
-</svg>
+<div class="scene-bg" aria-hidden="true"></div>
 <header><h1>Hành Trình Việt Nam</h1></header>
 
 <form class="setup" id="setup">
@@ -227,7 +226,7 @@ function building(t, lv, c) {
 $('names').innerHTML = DEF.map((n, i) => `<label><span>${chibi(PC[i], i)}</span><input id="n${i}" value="${i < 2 ? n : ''}" placeholder="${i < 2 ? 'Người chơi ' + (i + 1) : 'Bỏ trống nếu không chơi'}" maxlength="12" aria-label="Người chơi ${i + 1}"></label>`).join('');
 
 // ---------- Bàn cờ ----------
-// Lưới 9×9: ô 0 (Xuất phát) ở góc dưới phải, đi sang trái rồi vòng lên; [hàng, cột] tính từ 1.
+// Lưới 9×9: ô 0 (Bắt đầu) ở góc dưới phải, đi sang trái rồi vòng lên; [hàng, cột] tính từ 1.
 function cell(i) {
   const k = i % 8;
   return [[9, 9 - k], [9 - k, 1], [1, 1 + k], [1 + k, 9]][Math.floor(i / 8)];
@@ -241,8 +240,8 @@ function center(i, dx = 0) {
 
 // Ảnh gốc vẽ phối cảnh, ô góc to hơn ô cạnh. Nắn lại một lần khi mở game: mỗi điểm của lưới 9×9 lấy màu từ ảnh
 // qua phép chiếu 4 điểm, nên trong hình mới ô nào cũng vuông và nằm đúng một ô lưới.
-// 4 đỉnh sân cỏ đo trên ảnh: Xuất phát (dưới), Côn Đảo (trái), Sân bay (trên), Lễ hội (phải). Vòng ô dày E (theo cạnh sân = 1).
-const IW = 1672, IH = 941, FIELD = [[832.9, 812.8], [263.9, 461.1], [832.7, 144.4], [1400.7, 464.4]], E = .16;
+// 4 đỉnh sân cỏ đo trên ảnh mẫu: Bắt đầu (dưới), Đảo hoang (trái), Đấu trường (trên), Sân bay (phải). Vòng ô dày E (theo cạnh sân = 1).
+const IW = 1344, IH = 756, FIELD = [[671, 600], [299, 390], [671, 186], [1044, 390]], E = .24;
 const PX = 150, M = .6; // điểm ảnh mỗi ô lưới; phần tràn ra ngoài lưới (tính bằng ô)
 const HM = (() => { // ma trận chiếu hình vuông đơn vị lên tứ giác (Heckbert)
   const [[x0, y0], [x1, y1], [x2, y2], [x3, y3]] = FIELD;
@@ -251,18 +250,23 @@ const HM = (() => { // ma trận chiếu hình vuông đơn vị lên tứ giác
   return [x1 - x0 + g * x1, x3 - x0 + h * x3, x0, y1 - y0 + g * y1, y3 - y0 + h * y3, y0, g, h];
 })();
 const P = (a, b) => { const w = HM[6] * a + HM[7] * b + 1; return [(HM[0] * a + HM[1] * b + HM[2]) / w, (HM[3] * a + HM[4] * b + HM[5]) / w]; };
-// u = số ô tính từ góc Xuất phát (0..9) → toạ độ trên sân gốc: ô góc dày E, 7 ô cạnh chia đều [0, 1]
+// u = số ô tính từ góc Bắt đầu (0..9) → toạ độ trên sân gốc: ô góc dày E, 7 ô cạnh chia đều [0, 1]
 const axis = u => u < 1 ? (u - 1) * E : u <= 8 ? (u - 1) / 7 : 1 + (u - 8) * E;
 let TEX = '';
 const texReady = (async () => {
   const img = new Image();
-  img.src = 'assets/board.webp';
+  img.src = 'assets/scene.webp';
   await img.decode();
   const src = document.createElement('canvas');
   src.width = IW; src.height = IH;
   const sc = src.getContext('2d');
   sc.drawImage(img, 0, 0, IW, IH);
   const S = sc.getImageData(0, 0, IW, IH).data, N = Math.round((9 + 2 * M) * PX), out = new ImageData(N, N), O = out.data;
+  // xúc xắc và nhãn "Lượt của bạn" vẽ sẵn giữa sân: lấp bằng cỏ hai bên (nội suy theo từng hàng), bảng thật nằm chỗ khác
+  for (let y = 312; y < 538; y++) for (let x = 586; x < 762; x++) for (let c = 0; c < 3; c++) {
+    const t = (x - 585) / 177, i = (y * IW + x) * 4 + c;
+    S[i] = S[(y * IW + 585) * 4 + c] * (1 - t) + S[(y * IW + 762) * 4 + c] * t;
+  }
   for (let py = 0; py < N; py++) {
     const b = axis(9 - (py / PX - M));
     for (let px = 0; px < N; px++) {
@@ -271,9 +275,7 @@ const texReady = (async () => {
       const x0 = x | 0, y0 = y | 0, fx = x - x0, fy = y - y0, i0 = (y0 * IW + x0) * 4, o = (py * N + px) * 4;
       for (let c = 0; c < 3; c++) // nội suy song tuyến
         O[o + c] = (S[i0 + c] * (1 - fx) + S[i0 + 4 + c] * fx) * (1 - fy) + (S[i0 + IW * 4 + c] * (1 - fx) + S[i0 + IW * 4 + 4 + c] * fx) * fy;
-      // ngoài vòng ô: bỏ nền be của ảnh, chỉ giữ thành bàn và phần nhà nhô ra
-      const outside = a < -E || b < -E || a > 1 + E || b > 1 + E, d = Math.abs(O[o] - 236) + Math.abs(O[o + 1] - 226) + Math.abs(O[o + 2] - 220);
-      O[o + 3] = outside ? Math.max(0, Math.min(255, (d - 22) * 10)) : 255;
+      O[o + 3] = a < -E || b < -E || a > 1 + E || b > 1 + E ? 0 : 255; // ngoài vòng ô là phong cảnh của ảnh: bỏ
     }
   }
   const cv = document.createElement('canvas');
@@ -341,7 +343,7 @@ function prompt() {
     const { type, tile } = g.pending;
     return type === 'buyout' ? `Muốn mua lại ${esc(g.board[tile].name)} với giá gấp đôi không?` : type === 'upgrade' ? `Xây thêm ở ${esc(g.board[tile].name)}?` : `${esc(g.board[tile].name)} chưa có chủ.`;
   }
-  if (p.jail) return `Đang bị giam ở Côn Đảo (còn ${p.jail} lượt). Đổ ra đôi thì ra tù và đi luôn; dùng thẻ hoặc nộp ${Rules.JAIL_FINE} xu thì ra rồi đổ xúc xắc như thường.`;
+  if (p.jail) return `Đang bị giam ở ${esc(g.board[p.pos].name)} (còn ${p.jail} lượt). Đổ ra đôi thì ra tù và đi luôn; dùng thẻ hoặc nộp ${Rules.JAIL_FINE} xu thì ra rồi đổ xúc xắc như thường.`;
   if (p.fly) return g.board.some((_, j) => Rules.canFly(g, p, j)) ? `Trả ${Rules.FLY_COST} xu: bấm vào một đất trống để bay tới, hoặc đổ xúc xắc như thường.` : `Không bay được (cần ${Rules.FLY_COST} xu và còn đất trống). Đổ xúc xắc như thường.`;
   return info || esc(g.log.at(-1));
 }
@@ -378,7 +380,9 @@ function render() {
   $('hud').classList.toggle('busy', busy);
   $('cards').innerHTML = (shown || g).players.map((q, k) => `<div class="pc c${k}${k === g.turn && g.phase !== 'over' ? ' now' : ''}${q.out ? ' out' : ''}" style="--pc:${PC[k]}">
     <span class="av">${chibi(PC[k], k)}</span><span class="info"><b>${esc(q.name)}</b><em><i class="coin"></i>${xu(q.cash)} xu</em>
-    <small>${q.out ? 'Phá sản' : `${(shown || g).owner.filter(o => o === k).length} ô · tài sản ${xu(Rules.worth(shown || g, k))}${q.jail ? ' · trong tù' : ''}${q.jailCard ? ' · thẻ ra tù' : ''}${q.fly ? ' · vé bay' : ''}`}</small></span>${q.jailCard && !q.out ? '<span class="tk" title="Thẻ ra tù">★</span>' : ''}</div>`).join('');
+    <small>${q.out ? 'Phá sản' : `${(shown || g).owner.filter(o => o === k).length} ô · tài sản ${xu(Rules.worth(shown || g, k))}${q.jail ? ' · trong tù' : ''}${q.jailCard ? ' · thẻ ra tù' : ''}${q.fly ? ' · vé bay' : ''}`}</small></span><span class="tk${q.jailCard && !q.out ? '' : ' no'}" title="${q.jailCard && !q.out ? 'Đang giữ thẻ ra tù' : 'Chưa có thẻ ra tù'}">★</span></div>`).join('')
+    // ghế trống: thẻ mờ che thẻ người chơi in sẵn trong ảnh (chỉ hiện ở khung ảnh mẫu)
+    + [...Array(4 - g.players.length)].map((_, n) => `<div class="pc c${g.players.length + n} empty" aria-hidden="true"><span class="av"></span><span class="info"><b>Ghế trống</b><em>—</em></span><span class="tk no">★</span></div>`).join('');
   $('round').textContent = `Vòng ${Math.max(...g.players.map(q => q.laps)) + 1}`;
   $('log').innerHTML = g.log.slice().reverse().map(m => `<li>${esc(m)}</li>`).join('');
   shrinkHud();
@@ -414,7 +418,7 @@ async function act(a) {
 }
 // số tiền thay đổi bay lên trên thẻ từng người
 function money(prev) {
-  const s = $('game').getBoundingClientRect();
+  const s = $('game').getBoundingClientRect(), z = zoom();
   g.players.forEach((p, k) => {
     const d = p.cash - prev.players[k].cash, c = document.querySelector('.pc.c' + k);
     if (!d || !c) return;
@@ -428,8 +432,8 @@ function money(prev) {
     } else {
       const left = r.left + r.width / 2 - s.left < s.width / 2;
       el.classList.add(left ? 'side-r' : 'side-l');
-      el.style.left = (left ? r.right + 10 : r.left - 10) - s.left + 'px';
-      el.style.top = r.top + r.height / 2 - s.top + 'px';
+      el.style.left = ((left ? r.right + 10 : r.left - 10) - s.left) / z + 'px';
+      el.style.top = (r.top + r.height / 2 - s.top) / z + 'px';
     }
     $('fx').append(el);
     setTimeout(() => el.remove(), 1700);
@@ -438,7 +442,10 @@ function money(prev) {
 
 // ---------- Canh bàn cờ cho vừa màn hình ----------
 // Phối cảnh làm cạnh gần to hơn cạnh xa, nên đo vị trí thật của các ô rồi phóng/dời bàn cho vừa khoảng trống.
-const mq = { port: matchMedia('(orientation:portrait)'), land: matchMedia('(max-height:560px) and (orientation:landscape)') };
+const mq = { port: matchMedia('(orientation:portrait)'), land: matchMedia('(max-height:560px) and (orientation:landscape)'), scr: matchMedia('(orientation:landscape) and (min-height:561px)') };
+// khung ảnh mẫu: vùng các ô của bàn cờ vẽ sẵn trong ảnh (toạ độ ảnh); bàn cờ thật phủ kín vùng này
+const SCR_W = 1344, SCR_H = 756, SCR_BOARD = { left: 120, right: 1223, top: 87, bottom: 699 }; // vòng ô của bàn vẽ trong ảnh (sân cỏ nới ra E mỗi bên)
+const zoom = () => $('game').getBoundingClientRect().width / $('game').offsetWidth; // tỉ lệ phóng của khung (1 khi không phóng)
 function union(sel) {
   const u = { left: 1e9, top: 1e9, right: -1e9, bottom: -1e9 };
   for (const e of document.querySelectorAll(sel)) {
@@ -449,6 +456,7 @@ function union(sel) {
 }
 function avail() {
   const s = $('game').getBoundingClientRect(), h = $('hud').getBoundingClientRect();
+  if (mq.scr.matches) { const z = zoom(), B = SCR_BOARD; return { left: s.left + B.left * z, right: s.left + B.right * z, top: s.top + B.top * z, bottom: s.top + B.bottom * z }; }
   const a = { left: s.left + 8, top: s.top + 8, right: s.right - 8, bottom: s.bottom - 8 };
   if (mq.port.matches) { a.top = union('.c0,.c1').bottom + 6; a.bottom = h.top - 6; }
   else if (mq.land.matches) { a.left = $('cards').getBoundingClientRect().right + 6; a.right = h.left - 6; }
@@ -458,39 +466,40 @@ function avail() {
 function fit() {
   const st = $('game'), b = $('board'), hud = $('hud');
   st.style.setProperty('--fit', 1); b.style.translate = '0px 0px'; hud.style.left = hud.style.top = hud.style.bottom = hud.style.scale = '';
-  if (mq.port.matches) { // bảng nằm ngay trên 2 thẻ dưới; ván 2 người không có thẻ dưới thì sát đáy
-    const lo = document.querySelector('.c2,.c3') ? union('.c2,.c3').top : st.getBoundingClientRect().bottom - 2;
+  st.style.setProperty('--k', Math.min(innerWidth / SCR_W, innerHeight / SCR_H).toFixed(4));
+  if (mq.port.matches) { // bảng nằm ngay trên 2 thẻ dưới; ván 2 người không có thẻ dưới thì ngay trên thanh đáy
+    const lo = document.querySelector('.c2:not(.empty),.c3:not(.empty)') ? union('.c2:not(.empty),.c3:not(.empty)').top : document.querySelector('.bar').getBoundingClientRect().top - 2;
     hud.style.bottom = st.getBoundingClientRect().bottom - lo + 8 + 'px';
   }
   for (let n = 0; n < 3; n++) {
-    const a = avail(), u = union('.tile'), lift = b.offsetWidth * .1; // chừa chỗ cho nhà cao + bảng tiền thuê ở hàng xa nhất
-    a.bottom -= b.offsetWidth * .05; // thành bàn trong hình nhô xuống dưới hàng ô gần nhất
+    const a = avail(), u = union('.tile'), z = zoom(), lift = mq.scr.matches ? 0 : b.offsetWidth * .1 * z; // chừa chỗ cho nhà cao + bảng tiền thuê ở hàng xa nhất
+    if (!mq.scr.matches) a.bottom -= b.offsetWidth * .05; // thành bàn trong hình nhô xuống dưới hàng ô gần nhất
     const k = Math.min((a.right - a.left) / (u.right - u.left), (a.bottom - a.top) / (u.bottom - u.top + lift));
     st.style.setProperty('--fit', (parseFloat(st.style.getPropertyValue('--fit')) * k).toFixed(4));
     const v = union('.tile'), [tx = 0, ty = 0] = (b.style.translate || '0px').split(' ').map(parseFloat);
-    b.style.translate = `${tx + (a.left + a.right) / 2 - (v.left + v.right) / 2}px ${ty + (a.top + lift + a.bottom) / 2 - (v.top + v.bottom) / 2}px`;
+    b.style.translate = `${tx + ((a.left + a.right) / 2 - (v.left + v.right) / 2) / z}px ${ty + ((a.top + lift + a.bottom) / 2 - (v.top + v.bottom) / 2) / z}px`;
   }
-  if (!mq.port.matches && !mq.land.matches) { // bảng điều khiển vào đúng giữa sân cỏ
-    const s = st.getBoundingClientRect(), c = [0, 8, 16, 24].map(i => tileEl(i).getBoundingClientRect());
-    hud.style.left = c.reduce((x, r) => x + r.left + r.width / 2, 0) / 4 - s.left + 'px';
-    hud.style.top = c.reduce((y, r) => y + r.top + r.height / 2, 0) / 4 - s.top - b.offsetWidth * .02 + 'px';
+  if (!mq.port.matches && !mq.land.matches && !mq.scr.matches) { // bảng điều khiển vào đúng giữa sân cỏ
+    const s = st.getBoundingClientRect(), z = zoom(), c = [0, 8, 16, 24].map(i => tileEl(i).getBoundingClientRect());
+    hud.style.left = (c.reduce((x, r) => x + r.left + r.width / 2, 0) / 4 - s.left) / z + 'px';
+    hud.style.top = (c.reduce((y, r) => y + r.top + r.height / 2, 0) / 4 - s.top) / z - b.offsetWidth * .02 + 'px';
   }
 }
 // Bảng giữa sân cỏ: nếu nội dung (vd. câu hỏi mua) làm bảng chạm ô hoặc nhà thì thu nhỏ dần, tối đa còn 60%.
 function shrinkHud() {
   const hud = $('hud');
   hud.style.scale = '';
-  if (mq.port.matches || mq.land.matches) return;
+  if (mq.port.matches || mq.land.matches || mq.scr.matches) return;
   // sân cỏ là hình thoi: đỉnh trong của 4 ô góc (khung chữ nhật của ô nghiêng lấn vào sân nên không dùng được)
   const [b, l, t, r] = [0, 8, 16, 24].map(i => tileEl(i).getBoundingClientRect());
   const Q = [[b.left + b.width / 2, b.top], [l.right, l.top + l.height / 2], [t.left + t.width / 2, t.bottom], [r.left, r.top + r.height / 2]];
-  const inside = (x, y) => Q.every(([x1, y1], n) => { const [x2, y2] = Q[(n + 1) % 4]; return (x2 - x1) * (y - y1) - (y2 - y1) * (x - x1) <= 0; });
+  const inside = (x, y) => Q.every(([x1, y1], n) => { const [x2, y2] = Q[(n + 1) % 4]; return (x2 - x1) * (y - y1) - (y2 - y1) * (x - x1) >= 0; }); // đỉnh đi theo chiều kim đồng hồ trên màn hình
   const sprites = [...document.querySelectorAll('.spr:not(.tok)')].map(e => e.getBoundingClientRect());
   for (let s = 1; s >= .6; s -= .05) {
     hud.style.scale = s;
-    const h = union('#hud > *'); // bảng không có khung, chỉ đo xúc xắc, chữ và nút
+    const h = union('#hud .who,#hud .die,#hud .msg,#hud .card,#hud button'); // bảng không có khung, chỉ đo xúc xắc, chữ và nút
     if ([[h.left, h.top], [h.right, h.top], [h.left, h.bottom], [h.right, h.bottom]].every(([x, y]) => inside(x, y))
-      && !sprites.some(t => h.left < t.right && t.left < h.right && h.top < t.bottom && t.top < h.bottom)) return;
+      && !sprites.some(t => h.left + 16 < t.right && t.left + 16 < h.right && h.top + 8 < t.bottom && t.top + 8 < h.bottom)) return; // khung nhà có viền trong suốt
   }
 }
 
@@ -530,6 +539,7 @@ $('game').addEventListener('click', e => {
 $('board').addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('tile')) { e.preventDefault(); e.target.click(); } });
 const ro = new ResizeObserver(() => { if (g && !busy && !$('game').classList.contains('hide')) { fit(); render(); } });
 ro.observe($('game'));
+addEventListener('resize', () => { if (g && !busy && !$('game').classList.contains('hide')) { fit(); render(); } });
 
 const start = d => { if (d?.g) begin(d.g); };
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});

@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tỷ Phú Ba Miền</title>
+<meta name="claude:search" content="Trò chơi cờ tỷ phú 2 đến 4 người chơi chuyền tay trên một máy. Người chơi đổ xúc xắc, mua đất ở các tỉnh thành Việt Nam, xây nhà, thu tiền thuê, mua lại đất của đối thủ, mở lễ hội và bay qua sân bay. Bàn cờ vuông 32 ô trên nền xanh biển đậm, giống thể loại Monopoly.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#0e5468,#072a35);--tile:light-dark(#fffdf7,#163b46);--ink:light-dark(#10262d,#eaf4f6);--line:light-dark(#0b3d4a,#0a2028);--acc:#ffc93c;--muted:light-dark(#5b6f75,#9db5bc)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Baloo 2",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+h1{margin:0;font-size:clamp(28px,5vw,44px);line-height:1.05;color:#fff;font-weight:800}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;max-width:1240px;margin:auto}
+header span{color:#bfe3ec;font-size:15px}
+button{font:inherit;font-weight:700;min-height:44px;padding:6px 18px;border-radius:12px;border:0;cursor:pointer;background:var(--acc);color:#2a1d00;box-shadow:0 3px 0 #b8860b}
+button.ghost{background:transparent;color:inherit;box-shadow:inset 0 0 0 2px currentColor}
+button:disabled{opacity:.45;cursor:not-allowed}
+button:focus-visible,.tile:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+input,select{font:inherit;font-size:16px;min-height:44px;padding:6px 12px;border-radius:10px;border:2px solid var(--line);background:var(--tile);color:var(--ink)}
+.wrap{max-width:1240px;margin:auto;padding:0 16px 24px;display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:960px){.wrap.play{grid-template-columns:minmax(0,1fr) 320px}}
+.board{display:grid;grid-template:repeat(9,minmax(0,1fr))/repeat(9,minmax(0,1fr));gap:3px;aspect-ratio:1;width:100%;max-width:min(100%,calc(100vh - 100px));margin:auto;background:var(--line);padding:3px;border-radius:14px}
+.tile{position:relative;background:var(--tile);border-radius:6px;padding:2px 3px;font-size:clamp(9px,1.35vw,13px);line-height:1.1;display:flex;flex-direction:column;align-items:center;text-align:center;overflow:hidden;cursor:pointer}
+.tile b{font-weight:700;margin-top:2px}
+.tile .bar{align-self:stretch;height:18%;border-radius:4px 4px 2px 2px;flex:none}
+.tile small{color:var(--muted);font-size:1em}
+.tile.corner{background:var(--acc);color:#2a1d00;justify-content:center;font-weight:800;font-size:clamp(10px,1.6vw,15px)}
+.tile.corner small{color:#5c4400}
+.tile.special{background:light-dark(#e7f6fa,#1d4a57);justify-content:center}
+.tile.own{box-shadow:inset 0 -5px 0 var(--pc)}
+.tile.target{outline:3px dashed var(--acc);outline-offset:-3px;animation:pulse 1s infinite alternate}
+@keyframes pulse{to{background:light-dark(#fff1c2,#3b4a2a)}}
+.lv{display:flex;gap:2px;margin-top:auto;margin-bottom:5px}
+.lv i{width:.75em;height:.75em;background:var(--pc);border-radius:2px}
+.lv .ks{width:auto;height:auto;padding:0 3px;color:#fff;font-style:normal;font-weight:800;border-radius:3px}
+.fest{position:absolute;top:18%;right:2px;background:#e8364f;color:#fff;border-radius:4px;padding:0 3px;font-size:.85em;font-weight:800}
+.toks{position:absolute;inset:auto 2px 6px;display:flex;justify-content:center;gap:1px;pointer-events:none}
+.tok{width:clamp(13px,2.4vw,22px);aspect-ratio:1;border-radius:50%;background:var(--pc);border:2px solid #fff;box-shadow:0 2px 3px #0006;color:#fff;font-size:.8em;font-weight:800;display:grid;place-items:center;transition:transform .2s}
+.tok.now{transform:translateY(-4px) scale(1.15)}
+.mid{grid-area:2/2/9/9;background:light-dark(#d9f0f5,#0f3540);border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(4px,1.2vw,12px);padding:clamp(6px,2vw,24px);text-align:center}
+.who{font-size:clamp(16px,2.6vw,26px);font-weight:800;line-height:1.1}
+.who i{display:inline-block;width:.8em;height:.8em;border-radius:50%;background:var(--pc);vertical-align:-.05em;margin-right:6px}
+.dice{display:flex;gap:10px}
+.die{width:clamp(34px,6vw,60px);aspect-ratio:1;background:#fff;border-radius:22%;box-shadow:0 3px 0 #0003;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:14%}
+.die s{background:#10262d;border-radius:50%;margin:12%;visibility:hidden}
+.die s.on{visibility:visible}
+.die.spin{animation:spin .35s ease-out}
+@keyframes spin{from{transform:rotate(-200deg) scale(.6)}}
+.msg{font-size:clamp(13px,1.8vw,17px);max-width:34ch}
+.card{background:#fff;color:#10262d;border-radius:10px;padding:6px 14px;border-left:6px solid #e8364f;font-weight:700;font-size:clamp(13px,1.8vw,17px)}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.side{display:flex;flex-direction:column;gap:12px}
+.pl{background:var(--tile);border-radius:12px;padding:8px 12px;display:grid;grid-template-columns:auto 1fr auto;gap:2px 10px;align-items:center;border:3px solid transparent}
+.pl.now{border-color:var(--acc)}
+.pl.out{opacity:.45}
+.pl .tok{width:28px}
+.pl b{font-size:18px}
+.pl em{font-style:normal;font-weight:800;font-size:20px}
+.pl small{grid-column:2/4;color:var(--muted);font-size:14px}
+.log{background:var(--tile);border-radius:12px;padding:10px 12px;max-height:300px;overflow:auto;font-size:14px;margin:0;list-style:none}
+.log li{padding:2px 0;border-bottom:1px solid light-dark(#0001,#fff1)}
+.setup{background:var(--tile);border-radius:18px;padding:24px;max-width:520px;width:100%;margin:24px auto;display:grid;gap:12px}
+.setup h2{margin:0;font-size:28px;line-height:1.1}
+.setup label{display:grid;grid-template-columns:28px 1fr;gap:10px;align-items:center}
+.setup p{margin:0;color:var(--muted)}
+.hide{display:none!important}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header><h1>Tỷ Phú Ba Miền</h1><button class="ghost hide" id="restart" style="color:#fff">Ván mới</button></header>
+
+<form class="setup" id="setup">
+  <h2>Chọn người chơi</h2>
+  <p>2 đến 4 người chơi chuyền tay trên cùng một máy. Bỏ trống ô nào thì bớt người đó.</p>
+  <div id="names"></div>
+  <label><span></span><select id="cash" aria-label="Tiền khởi đầu"><option value="1000">Khởi đầu 1.000 xu</option><option value="1500" selected>Khởi đầu 1.500 xu</option><option value="2000">Khởi đầu 2.000 xu</option></select></label>
+  <button type="submit">Bắt đầu</button>
+  <p>Thắng khi: trọn 3 nhóm màu, đủ 4 bãi biển, hoặc là người cuối cùng chưa phá sản.</p>
+</form>
+
+<div class="wrap play hide" id="game">
+  <div class="board" id="board"></div>
+  <aside class="side"><div id="players"></div><ul class="log" id="log" aria-live="polite"></ul></aside>
+</div>
+
+<script src="rules.js"></script>
+<script>
+{
+const GROUP = ['#8d5b3a', '#3fb6e8', '#e84f9b', '#f28a2e', '#e53b3b', '#f2c230', '#2fa86a', '#3b63d9'];
+const PC = ['#ff4d6d', '#14a89a', '#e09400', '#8338ec'];
+const DEF = ['An', 'Bình', 'Chi', 'Dũng'];
+const SPECIAL = { start: '+200 khi đi qua', jail: 'Bị giam 3 lượt', festival: 'Tiền thuê ×2', airport: 'Bay tùy chọn', tax: 'Đóng thuế', chance: 'Rút thẻ' };
+const PIPS = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
+const $ = id => document.getElementById(id);
+const esc = v => String(v).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const xu = n => n.toLocaleString('vi-VN');
+let g = null, info = '', spin = false;
+
+$('names').innerHTML = DEF.map((n, i) => `<label><span class="tok" style="--pc:${PC[i]}">${i + 1}</span><input id="n${i}" value="${i < 2 ? n : ''}" placeholder="${i < 2 ? 'Người chơi ' + (i + 1) : 'Bỏ trống nếu không chơi'}" maxlength="12" aria-label="Người chơi ${i + 1}"></label>`).join('');
+
+// vị trí ô i trên lưới 9×9, ô 0 ở góc dưới phải, đi ngược chiều kim đồng hồ
+function cell(i) {
+  if (i <= 8) return [9, 9 - i];
+  if (i <= 16) return [9 - (i - 8), 1];
+  if (i <= 24) return [1, 1 + (i - 16)];
+  return [1 + (i - 24), 9];
+}
+
+function tileHTML(t, i) {
+  const [r, c] = cell(i), o = g.owner[i], lv = g.level[i];
+  const toks = g.players.map((p, k) => !p.out && p.pos === i ? `<span class="tok${k === g.turn ? ' now' : ''}" style="--pc:${PC[k]}">${esc(p.name[0])}</span>` : '').join('');
+  const cls = ['tile', i % 8 === 0 ? 'corner' : t.kind === 'land' || t.kind === 'beach' ? '' : 'special', o !== null ? 'own' : '', isTarget(i) ? 'target' : ''].join(' ');
+  let body;
+  if (t.kind === 'land' || t.kind === 'beach') {
+    const bar = t.kind === 'land' ? GROUP[t.group] : 'repeating-linear-gradient(90deg,#3fb6e8 0 6px,#9be3f7 6px 12px)';
+    const marks = o === null ? `<small>${xu(t.price)}</small>`
+      : t.kind === 'beach' ? `<small>Thuê ${xu(Rules.rent(g, i))}</small>`
+      : `<small>Thuê ${xu(Rules.rent(g, i))}</small><span class="lv">${lv === Rules.MAX_LV ? '<i class="ks">KS</i>' : '<i></i>'.repeat(lv)}</span>`;
+    body = `<span class="bar" style="background:${bar}"></span><b>${esc(t.name)}</b>${marks}${g.festival === i ? '<span class="fest">×2</span>' : ''}`;
+  } else body = `<b>${esc(t.name)}</b><small>${SPECIAL[t.kind]}</small>`;
+  return `<div class="${cls}" style="grid-area:${r}/${c};${o !== null ? `--pc:${PC[o]}` : ''}" data-i="${i}" tabindex="0" role="button" aria-label="${esc(t.name)}">${body}<span class="toks">${toks}</span></div>`;
+}
+
+function isTarget(i) {
+  const p = g.players[g.turn];
+  if (g.phase === 'pick') return g.owner[i] === g.turn && g.board[i].kind === 'land';
+  return g.phase === 'roll' && p.fly && i !== p.pos;
+}
+
+function die(n) { return `<span class="die${spin ? ' spin' : ''}">${[...Array(9)].map((_, k) => `<s class="${PIPS[n].includes(k) ? 'on' : ''}"></s>`).join('')}</span>`; }
+
+function actions() {
+  const p = g.players[g.turn];
+  if (g.phase === 'over') return `<button data-a="new">Chơi ván mới</button>`;
+  if (g.phase === 'pick') return `<button class="ghost" data-a="nopick">Bỏ qua</button>`;
+  if (g.phase === 'decide') {
+    const { type, tile, cost } = g.pending, t = g.board[tile];
+    const verb = type === 'buy' ? `Mua ${t.name}` : type === 'buyout' ? `Mua lại ${t.name}` : `Xây ${Rules.LEVELS[g.level[tile] + 1]}`;
+    return `<button data-a="accept" ${p.cash < cost ? 'disabled' : ''}>${esc(verb)} · ${xu(cost)} xu</button><button class="ghost" data-a="skip">Bỏ qua</button>`;
+  }
+  let h = `<button data-a="roll">Đổ xúc xắc</button>`;
+  if (p.jail && p.cash >= Rules.JAIL_FINE) h += `<button class="ghost" data-a="payJail">Nộp ${Rules.JAIL_FINE} xu ra tù</button>`;
+  return h;
+}
+
+function prompt() {
+  const p = g.players[g.turn];
+  if (g.phase === 'over') return `${esc(g.players[g.winner].name)} thắng vì ${esc(g.why)}!`;
+  if (g.phase === 'pick') return 'Bấm vào một ô đất của bạn để mở lễ hội (tiền thuê ×2).';
+  if (g.phase === 'decide') {
+    const { type, tile } = g.pending;
+    return type === 'buyout' ? `Muốn mua lại ${esc(g.board[tile].name)} với giá gấp đôi không?` : type === 'upgrade' ? `Xây thêm ở ${esc(g.board[tile].name)}?` : `${esc(g.board[tile].name)} chưa có chủ.`;
+  }
+  if (p.fly) return 'Bấm vào ô bất kỳ để bay tới, hoặc đổ xúc xắc như thường.';
+  if (p.jail) return `Đang bị giam, còn ${p.jail} lượt. Đổ được đôi là ra.`;
+  return info || esc(g.log.at(-1));
+}
+
+function render() {
+  const p = g.players[g.turn];
+  const mid = `<div class="mid">
+    <div class="who" style="--pc:${PC[g.phase === 'over' ? g.winner : g.turn]}"><i></i>${g.phase === 'over' ? 'Kết thúc' : 'Lượt của ' + esc(p.name)}</div>
+    <div class="dice">${g.dice ? die(g.dice[0]) + die(g.dice[1]) : die(6) + die(6)}</div>
+    ${g.card ? `<div class="card">${esc(g.card)}</div>` : ''}
+    <div class="msg">${prompt()}</div>
+    <div class="acts">${actions()}</div></div>`;
+  $('board').innerHTML = g.board.map(tileHTML).join('') + mid;
+  $('players').innerHTML = g.players.map((q, k) => `<div class="pl${k === g.turn && g.phase !== 'over' ? ' now' : ''}${q.out ? ' out' : ''}">
+    <span class="tok" style="--pc:${PC[k]}">${esc(q.name[0])}</span><b>${esc(q.name)}</b><em>${xu(q.cash)}</em>
+    <small>${q.out ? 'Phá sản' : `Tài sản ${xu(Rules.worth(g, k))} xu · ${g.owner.filter(o => o === k).length} ô${q.jail ? ' · trong tù' : ''}${q.jailCard ? ' · có thẻ ra tù' : ''}${q.fly ? ' · có vé bay' : ''}`}</small></div>`).join('');
+  $('log').innerHTML = g.log.slice().reverse().map(m => `<li>${esc(m)}</li>`).join('');
+  spin = false;
+  window.claude?.hot?.snapshot(() => ({ g }));
+}
+
+function act(a) {
+  const before = g.log.length;
+  g = Rules.apply(g, a);
+  info = '';
+  if (a.type === 'roll') spin = true;
+  render();
+  return g.log.length !== before;
+}
+
+function show(ui) { $('setup').classList.toggle('hide', ui !== 'setup'); $('game').classList.toggle('hide', ui !== 'game'); $('restart').classList.toggle('hide', ui !== 'game'); }
+
+$('setup').addEventListener('submit', e => {
+  e.preventDefault();
+  const names = DEF.map((_, i) => $('n' + i).value.trim()).filter(Boolean);
+  if (names.length < 2) { $('n1').focus(); $('n1').placeholder = 'Cần ít nhất 2 người'; return; }
+  g = Rules.newGame(names, +$('cash').value);
+  show('game'); render();
+});
+$('restart').addEventListener('click', () => show('setup'));
+
+$('board').addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (b) {
+    const a = b.dataset.a, d = () => 1 + Math.floor(Math.random() * 6);
+    if (a === 'new') return show('setup');
+    if (a === 'roll') return act({ type: 'roll', dice: [d(), d()] });
+    if (a === 'nopick') return act({ type: 'pick', tile: null });
+    return act({ type: a });
+  }
+  const t = e.target.closest('.tile');
+  if (!t) return;
+  const i = +t.dataset.i, p = g.players[g.turn];
+  if (g.phase === 'pick') return act({ type: 'pick', tile: i });
+  if (g.phase === 'roll' && p.fly && i !== p.pos) return act({ type: 'fly', tile: i });
+  const tile = g.board[i], o = g.owner[i];
+  if (tile.kind === 'land' || tile.kind === 'beach')
+    info = `${esc(tile.name)}: giá ${xu(tile.price)}${tile.kind === 'land' ? `, xây mỗi bậc ${xu(Rules.upCost(tile))}` : ''}. ${o === null ? 'Chưa có chủ.' : `Chủ: ${esc(g.players[o].name)}, ${tile.kind === 'land' ? Rules.LEVELS[g.level[i]].toLowerCase() + ', ' : ''}thuê ${xu(Rules.rent(g, i))}.`}`;
+  else info = `${esc(tile.name)}: ${SPECIAL[tile.kind]}.`;
+  render();
+});
+$('board').addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('tile')) { e.preventDefault(); e.target.click(); } });
+
+const start = d => { if (d?.g) { g = d.g; show('game'); render(); } };
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+}
+</script>
+</body>
+</html>

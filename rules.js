@@ -7,12 +7,14 @@ const Rules = (() => {
 
   const L = (name, group, price) => ({ kind: 'land', name, group, price });
   const B = name => ({ kind: 'beach', name, price: 200 });
-  const C = () => ({ kind: 'chance', name: 'Cơ hội' });
+  const C = (name = 'Cơ hội') => ({ kind: 'chance', name });
+  // Đúng thứ tự ô trên hình assets/board.webp: bắt đầu từ Xuất phát (góc dưới phải), đi sang trái.
+  // shortcut: ô Sự kiện rút chung bộ thẻ với Cơ hội; tách bộ thẻ riêng khi cần
   const BOARD = [
-    { kind: 'start', name: 'Xuất phát' }, L('Cà Mau', 0, 60), L('Bạc Liêu', 0, 60), C(), B('Mũi Né'), L('Cần Thơ', 1, 100), L('An Giang', 1, 100), L('Vĩnh Long', 1, 120),
-    { kind: 'jail', name: 'Nhà tù' }, L('Vũng Tàu', 2, 140), { kind: 'tax', name: 'Thuế' }, L('Đồng Nai', 2, 150), B('Phú Quốc'), L('Đà Lạt', 3, 180), L('Nha Trang', 3, 180), L('Quy Nhơn', 3, 200),
-    { kind: 'festival', name: 'Lễ hội' }, L('Hội An', 4, 220), C(), L('Đà Nẵng', 4, 240), B('Lăng Cô'), L('Huế', 5, 260), L('Vinh', 5, 260), L('Thanh Hóa', 5, 280),
-    { kind: 'airport', name: 'Sân bay' }, L('Hạ Long', 6, 300), L('Hải Phòng', 6, 320), C(), B('Sầm Sơn'), L('Sa Pa', 7, 350), L('Hà Nội', 7, 380), L('TP.HCM', 7, 400),
+    { kind: 'start', name: 'Xuất phát' }, L('Hồ Gươm', 0, 60), L('Hạ Long', 0, 60), L('Sa Pa', 0, 80), L('Hà Giang', 1, 100), C(), L('Mộc Châu', 1, 100), L('Điện Biên', 1, 120), L('Ninh Bình', 2, 140), B('Biển Đồ Sơn'),
+    { kind: 'jail', name: 'Côn Đảo' }, L('Pù Luông', 2, 140), B('Biển Sầm Sơn'), L('Làng Sen', 2, 160), L('Phong Nha', 3, 180), L('Huế', 3, 180), C('Sự kiện'), L('Hội An', 3, 200), L('Mỹ Sơn', 4, 220), L('Đà Nẵng', 4, 220),
+    { kind: 'airport', name: 'Sân bay' }, L('Lý Sơn', 4, 240), L('Quy Nhơn', 5, 260), L('Phú Yên', 5, 260), B('Biển Nha Trang'), L('Đà Lạt', 5, 280), L('Buôn Ma Thuột', 6, 300), L('Mũi Né', 6, 300), L('Vũng Tàu', 6, 320), C(),
+    { kind: 'festival', name: 'Lễ hội' }, L('TP. Hồ Chí Minh', 7, 340), L('Củ Chi', 7, 340), L('Tây Ninh', 7, 360), L('Bến Tre', 8, 380), L('Cần Thơ', 8, 380), L('Châu Đốc', 8, 400), C('Sự kiện'), { kind: 'tax', name: 'Thuế' }, B('Bãi Sao'),
   ];
   const JAIL = BOARD.findIndex(t => t.kind === 'jail');
 

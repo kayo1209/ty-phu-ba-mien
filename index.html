@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tỷ Phú Ba Miền</title>
-<meta name="claude:search" content="Trò chơi cờ tỷ phú 2 đến 4 người chơi chuyền tay trên một máy. Người chơi đổ xúc xắc, mua đất ở các tỉnh thành Việt Nam, xây nhà, thu tiền thuê, mua lại đất của đối thủ, mở lễ hội và bay qua sân bay. Bàn cờ vuông 32 ô trên nền xanh biển đậm, giống thể loại Monopoly.">
+<title>Hành Trình Việt Nam</title>
+<meta name="claude:search" content="Trò chơi cờ tỷ phú 2 đến 4 người chơi chuyền tay trên một máy. Người chơi đổ xúc xắc, mua đất ở các địa danh Việt Nam, xây nhà, thu tiền thuê, mua lại đất của đối thủ, mở lễ hội và bay qua sân bay. Bàn cờ minh họa 40 ô với vịnh, ruộng bậc thang và phố cổ trên nền xanh lá, giống thể loại Monopoly.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#0e5468,#072a35);--tile:light-dark(#fffdf7,#163b46);--ink:light-dark(#10262d,#eaf4f6);--line:light-dark(#0b3d4a,#0a2028);--acc:#ffc93c;--muted:light-dark(#5b6f75,#9db5bc)}
+:root{color-scheme:light dark;--bg:light-dark(#1d6b45,#0c3322);--tile:light-dark(#fffdf5,#173f2d);--ink:light-dark(#1c2a1f,#eef6ef);--line:light-dark(#145234,#0a2418);--acc:#ffc93c;--muted:light-dark(#5d6f60,#a5bcab)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Baloo 2",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
@@ -22,25 +22,23 @@ button:focus-visible,.tile:focus-visible,input:focus-visible,select:focus-visibl
 input,select{font:inherit;font-size:16px;min-height:44px;padding:6px 12px;border-radius:10px;border:2px solid var(--line);background:var(--tile);color:var(--ink)}
 .wrap{max-width:1240px;margin:auto;padding:0 16px 24px;display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
 @media(min-width:960px){.wrap.play{grid-template-columns:minmax(0,1fr) 320px}}
-.board{display:grid;grid-template:repeat(9,minmax(0,1fr))/repeat(9,minmax(0,1fr));gap:3px;aspect-ratio:1;width:100%;max-width:min(100%,calc(100vh - 100px));margin:auto;background:var(--line);padding:3px;border-radius:14px}
-.tile{position:relative;background:var(--tile);border-radius:6px;padding:2px 3px;font-size:clamp(9px,1.35vw,13px);line-height:1.1;display:flex;flex-direction:column;align-items:center;text-align:center;overflow:hidden;cursor:pointer}
-.tile b{font-weight:700;margin-top:2px}
-.tile .bar{align-self:stretch;height:18%;border-radius:4px 4px 2px 2px;flex:none}
-.tile small{color:var(--muted);font-size:1em}
-.tile.corner{background:var(--acc);color:#2a1d00;justify-content:center;font-weight:800;font-size:clamp(10px,1.6vw,15px)}
-.tile.corner small{color:#5c4400}
-.tile.special{background:light-dark(#e7f6fa,#1d4a57);justify-content:center}
-.tile.own{box-shadow:inset 0 -5px 0 var(--pc)}
-.tile.target{outline:3px dashed var(--acc);outline-offset:-3px;animation:pulse 1s infinite alternate}
-@keyframes pulse{to{background:light-dark(#fff1c2,#3b4a2a)}}
-.lv{display:flex;gap:2px;margin-top:auto;margin-bottom:5px}
+/* Hình bàn cờ 1312×1199. Lưới 11×11 đặt khớp lên các ô trong hình; padding % tính theo chiều rộng. */
+.board{display:grid;grid-template-columns:1.45fr repeat(9,minmax(0,1fr)) 1.55fr;grid-template-rows:1.48fr repeat(9,minmax(0,1fr)) 1.58fr;gap:.3%;aspect-ratio:1312/1199;width:100%;max-width:min(100%,calc((100vh - 90px) * 1.094));margin:auto;padding:3.05% 1.3% 2.8% 1.4%;background:url(assets/board.webp) center/100% 100% no-repeat;border-radius:14px;box-shadow:0 10px 30px #0006}
+.tile{position:relative;border-radius:8px;font-size:clamp(8px,1.05vw,12px);line-height:1.1;cursor:pointer;transition:background .2s}
+.tile:hover{background:#ffffff26}
+.tile.own{box-shadow:inset 0 0 0 clamp(2px,.4vw,4px) var(--pc);background:color-mix(in srgb,var(--pc) 16%,transparent)}
+.tile.target{outline:3px dashed #fff;outline-offset:-3px;animation:pulse .8s infinite alternate}
+@keyframes pulse{to{background:#ffc93c80}}
+.tag{position:absolute;top:3px;left:50%;transform:translateX(-50%);background:#fffdf5ee;color:#3a2a00;border-radius:999px;padding:0 .5em;font-weight:800;white-space:nowrap;border-left:.55em solid var(--gc);box-shadow:0 1px 2px #0004}
+.lv{position:absolute;top:calc(3px + 1.4em);left:50%;transform:translateX(-50%);display:flex;gap:2px;background:#0008;border-radius:4px;padding:2px}
 .lv i{width:.75em;height:.75em;background:var(--pc);border-radius:2px}
 .lv .ks{width:auto;height:auto;padding:0 3px;color:#fff;font-style:normal;font-weight:800;border-radius:3px}
-.fest{position:absolute;top:18%;right:2px;background:#e8364f;color:#fff;border-radius:4px;padding:0 3px;font-size:.85em;font-weight:800}
-.toks{position:absolute;inset:auto 2px 6px;display:flex;justify-content:center;gap:1px;pointer-events:none}
+.fest{position:absolute;top:3px;right:3px;background:#e8364f;color:#fff;border-radius:4px;padding:0 3px;font-weight:800}
+.toks{position:absolute;inset:auto 2px 28%;display:flex;justify-content:center;gap:1px;pointer-events:none}
 .tok{width:clamp(13px,2.4vw,22px);aspect-ratio:1;border-radius:50%;background:var(--pc);border:2px solid #fff;box-shadow:0 2px 3px #0006;color:#fff;font-size:.8em;font-weight:800;display:grid;place-items:center;transition:transform .2s}
 .tok.now{transform:translateY(-4px) scale(1.15)}
-.mid{grid-area:2/2/9/9;background:light-dark(#d9f0f5,#0f3540);border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(4px,1.2vw,12px);padding:clamp(6px,2vw,24px);text-align:center}
+.mid{grid-area:2/2/11/11;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:3%}
+.panel{background:#fffdf5e8;color:#2a1d00;border:3px solid #e2b33c;border-radius:16px;box-shadow:0 6px 18px #0005;display:flex;flex-direction:column;align-items:center;gap:clamp(4px,1vw,10px);padding:clamp(8px,1.6vw,18px) clamp(10px,2vw,24px);text-align:center;max-width:92%}
 .who{font-size:clamp(16px,2.6vw,26px);font-weight:800;line-height:1.1}
 .who i{display:inline-block;width:.8em;height:.8em;border-radius:50%;background:var(--pc);vertical-align:-.05em;margin-right:6px}
 .dice{display:flex;gap:10px}
@@ -71,7 +69,7 @@ input,select{font:inherit;font-size:16px;min-height:44px;padding:6px 12px;border
 </style>
 </head>
 <body>
-<header><h1>Tỷ Phú Ba Miền</h1><button class="ghost hide" id="restart" style="color:#fff">Ván mới</button></header>
+<header><h1>Hành Trình Việt Nam</h1><button class="ghost hide" id="restart" style="color:#fff">Ván mới</button></header>
 
 <form class="setup" id="setup">
   <h2>Chọn người chơi</h2>
@@ -90,7 +88,8 @@ input,select{font:inherit;font-size:16px;min-height:44px;padding:6px 12px;border
 <script src="rules.js"></script>
 <script>
 {
-const GROUP = ['#8d5b3a', '#3fb6e8', '#e84f9b', '#f28a2e', '#e53b3b', '#f2c230', '#2fa86a', '#3b63d9'];
+const GROUP = ['#8d5b3a', '#3fb6e8', '#e84f9b', '#f28a2e', '#e53b3b', '#f2c230', '#2fa86a', '#3b63d9', '#7a4fd6'];
+const BEACH = '#19a7c9';
 const PC = ['#ff4d6d', '#14a89a', '#e09400', '#8338ec'];
 const DEF = ['An', 'Bình', 'Chi', 'Dũng'];
 const SPECIAL = { start: '+200 khi đi qua', jail: 'Bị giam 3 lượt', festival: 'Tiền thuê ×2', airport: 'Bay tùy chọn', tax: 'Đóng thuế', chance: 'Rút thẻ' };
@@ -102,26 +101,25 @@ let g = null, info = '', spin = false;
 
 $('names').innerHTML = DEF.map((n, i) => `<label><span class="tok" style="--pc:${PC[i]}">${i + 1}</span><input id="n${i}" value="${i < 2 ? n : ''}" placeholder="${i < 2 ? 'Người chơi ' + (i + 1) : 'Bỏ trống nếu không chơi'}" maxlength="12" aria-label="Người chơi ${i + 1}"></label>`).join('');
 
-// vị trí ô i trên lưới 9×9, ô 0 ở góc dưới phải, đi ngược chiều kim đồng hồ
+// vị trí ô i trên lưới 11×11 của hình: ô 0 ở góc dưới phải, đi sang trái rồi vòng lên
 function cell(i) {
-  if (i <= 8) return [9, 9 - i];
-  if (i <= 16) return [9 - (i - 8), 1];
-  if (i <= 24) return [1, 1 + (i - 16)];
-  return [1 + (i - 24), 9];
+  if (i <= 10) return [11, 11 - i];
+  if (i <= 20) return [11 - (i - 10), 1];
+  if (i <= 30) return [1, 1 + (i - 20)];
+  return [1 + (i - 30), 11];
 }
 
+// Tên và hình của ô đã có sẵn trên ảnh, ở đây chỉ vẽ thêm giá/tiền thuê, nhà, chủ đất và quân cờ.
 function tileHTML(t, i) {
   const [r, c] = cell(i), o = g.owner[i], lv = g.level[i];
   const toks = g.players.map((p, k) => !p.out && p.pos === i ? `<span class="tok${k === g.turn ? ' now' : ''}" style="--pc:${PC[k]}">${esc(p.name[0])}</span>` : '').join('');
-  const cls = ['tile', i % 8 === 0 ? 'corner' : t.kind === 'land' || t.kind === 'beach' ? '' : 'special', o !== null ? 'own' : '', isTarget(i) ? 'target' : ''].join(' ');
-  let body;
+  const cls = ['tile', o !== null ? 'own' : '', isTarget(i) ? 'target' : ''].join(' ');
+  let body = '';
   if (t.kind === 'land' || t.kind === 'beach') {
-    const bar = t.kind === 'land' ? GROUP[t.group] : 'repeating-linear-gradient(90deg,#3fb6e8 0 6px,#9be3f7 6px 12px)';
-    const marks = o === null ? `<small>${xu(t.price)}</small>`
-      : t.kind === 'beach' ? `<small>Thuê ${xu(Rules.rent(g, i))}</small>`
-      : `<small>Thuê ${xu(Rules.rent(g, i))}</small><span class="lv">${lv === Rules.MAX_LV ? '<i class="ks">KS</i>' : '<i></i>'.repeat(lv)}</span>`;
-    body = `<span class="bar" style="background:${bar}"></span><b>${esc(t.name)}</b>${marks}${g.festival === i ? '<span class="fest">×2</span>' : ''}`;
-  } else body = `<b>${esc(t.name)}</b><small>${SPECIAL[t.kind]}</small>`;
+    body = `<span class="tag" style="--gc:${t.kind === 'land' ? GROUP[t.group] : BEACH}">${o === null ? xu(t.price) : 'Thuê ' + xu(Rules.rent(g, i))}</span>`;
+    if (o !== null && lv) body += `<span class="lv">${lv === Rules.MAX_LV ? '<i class="ks">KS</i>' : '<i></i>'.repeat(lv)}</span>`;
+    if (g.festival === i) body += '<span class="fest">×2</span>';
+  }
   return `<div class="${cls}" style="grid-area:${r}/${c};${o !== null ? `--pc:${PC[o]}` : ''}" data-i="${i}" tabindex="0" role="button" aria-label="${esc(t.name)}">${body}<span class="toks">${toks}</span></div>`;
 }
 
@@ -162,12 +160,12 @@ function prompt() {
 
 function render() {
   const p = g.players[g.turn];
-  const mid = `<div class="mid">
+  const mid = `<div class="mid"><div class="panel">
     <div class="who" style="--pc:${PC[g.phase === 'over' ? g.winner : g.turn]}"><i></i>${g.phase === 'over' ? 'Kết thúc' : 'Lượt của ' + esc(p.name)}</div>
     <div class="dice">${g.dice ? die(g.dice[0]) + die(g.dice[1]) : die(6) + die(6)}</div>
     ${g.card ? `<div class="card">${esc(g.card)}</div>` : ''}
     <div class="msg">${prompt()}</div>
-    <div class="acts">${actions()}</div></div>`;
+    <div class="acts">${actions()}</div></div></div>`;
   $('board').innerHTML = g.board.map(tileHTML).join('') + mid;
   $('players').innerHTML = g.players.map((q, k) => `<div class="pl${k === g.turn && g.phase !== 'over' ? ' now' : ''}${q.out ? ' out' : ''}">
     <span class="tok" style="--pc:${PC[k]}">${esc(q.name[0])}</span><b>${esc(q.name)}</b><em>${xu(q.cash)}</em>

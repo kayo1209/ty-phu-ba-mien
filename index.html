@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Hành Trình Việt Nam</title>
-<meta name="claude:search" content="Trò chơi cờ tỷ phú 2 đến 4 người chơi chuyền tay trên một máy. Bàn cờ minh họa 40 ô địa danh Việt Nam nghiêng 3D nhìn chéo, nhà và khách sạn mọc lên trên ô, nhân vật chibi đi từng ô và camera đi theo. Người chơi đổ xúc xắc, mua đất, xây nhà, thu tiền thuê, mua lại đất, mở lễ hội và bay qua sân bay; giống thể loại Monopoly.">
+<meta name="claude:search" content="Trò chơi cờ tỷ phú 2 đến 4 người chơi chuyền tay trên một máy. Bàn cờ minh họa 40 ô địa danh Việt Nam nghiêng 3D nhìn chéo, nhà và khách sạn mọc lên trên ô, nhân vật chibi đi từng ô, góc nhìn cố định, thẻ người chơi ở bốn góc. Người chơi đổ xúc xắc, mua đất, xây nhà, thu tiền thuê, mua lại đất, mở lễ hội và bay qua sân bay; giống thể loại Monopoly.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap">
 <style>
@@ -20,11 +20,12 @@ button:disabled{opacity:.45;cursor:not-allowed}
 button:focus-visible,.tile:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 input,select{font:inherit;font-size:16px;min-height:44px;padding:6px 12px;border-radius:10px;border:2px solid #145234;background:var(--card);color:var(--ink)}
 
-/* Sân khấu: bàn cờ nghiêng 3D ở giữa, 4 thẻ người chơi ở 4 góc, bảng điều khiển ở giữa */
-.stage{position:relative;height:calc(100dvh - 56px);min-height:440px;overflow:hidden;perspective:1700px;perspective-origin:50% 35%}
+/* Sân khấu: camera cố định nhìn chéo, bàn cờ chiếm gần hết màn hình.
+   Bàn nghiêng thành hình thoi rộng ≈ 1.36 × --bw, cao ≈ 0.78 × --bw (kể cả nhà ở hàng xa nhất). */
+.stage{--bw:calc(min(calc((100vw - 24px) / 1.4),calc((100dvh - 56px) / .84),1400px) * var(--fit,1));position:relative;height:calc(100dvh - 56px);min-height:300px;overflow:hidden;perspective:2600px;perspective-origin:50% 40%}
 /* Hình bàn cờ 1312×1199. Lưới 11×11 đặt khớp lên các ô trong hình; padding % tính theo chiều rộng. */
-.board{--bw:min(66vw,calc((100dvh - 56px) * .8),880px);position:absolute;left:50%;top:46%;width:var(--bw);aspect-ratio:1312/1199;margin:calc(var(--bw) * -.457) 0 0 calc(var(--bw) / -2);display:grid;grid-template-columns:1.45fr repeat(9,minmax(0,1fr)) 1.55fr;grid-template-rows:1.48fr repeat(9,minmax(0,1fr)) 1.58fr;gap:.3%;padding:3.05% 1.3% 2.8% 1.4%;background:url(assets/board.webp) center/100% 100% no-repeat;border-radius:14px;box-shadow:0 0 0 calc(var(--bw) * .012) #c99a2e,0 calc(var(--bw) * .03) 0 calc(var(--bw) * .012) #8a6418;transform-style:preserve-3d;transform:rotateX(55deg) rotateZ(45deg) scale(1) translate(0px,0px);transition:transform .5s cubic-bezier(.3,.7,.3,1)}
-.tile{position:relative;border-radius:8px;font-size:clamp(7px,.95vw,12px);line-height:1.1;cursor:pointer;transition:background .2s}
+.board{position:absolute;left:50%;top:var(--by,52%);width:var(--bw);aspect-ratio:1312/1199;margin:calc(var(--bw) * -.457) 0 0 calc(var(--bw) / -2);display:grid;grid-template-columns:1.45fr repeat(9,minmax(0,1fr)) 1.55fr;grid-template-rows:1.48fr repeat(9,minmax(0,1fr)) 1.58fr;gap:.3%;padding:3.05% 1.3% 2.8% 1.4%;background:url(assets/board.webp) center/100% 100% no-repeat;border-radius:14px;box-shadow:0 0 0 calc(var(--bw) * .012) #c99a2e,0 calc(var(--bw) * .03) 0 calc(var(--bw) * .012) #8a6418;transform-style:preserve-3d;transform:rotateX(57deg) rotateZ(45deg)}
+.tile{position:relative;border-radius:8px;font-size:max(7px,calc(var(--bw) * .0135));line-height:1.1;cursor:pointer;transition:background .2s}
 .tile:hover{background:#ffffff30}
 .tile.own{box-shadow:inset 0 0 0 clamp(2px,.4vw,4px) var(--pc);background:color-mix(in srgb,var(--pc) 18%,transparent)}
 .tile.target{outline:3px dashed #fff;outline-offset:-3px;animation:pulse .8s infinite alternate}
@@ -34,7 +35,7 @@ input,select{font:inherit;font-size:16px;min-height:44px;padding:6px 12px;border
 
 /* Nhà và nhân vật: đặt trên mặt bàn rồi xoay ngược lại để luôn đứng thẳng, quay mặt về camera */
 .pcs{position:absolute;inset:0;transform-style:preserve-3d;pointer-events:none}
-.spr{position:absolute;width:calc(var(--bw) * .062);transform:translate(-50%,-100%) rotateZ(-45deg) rotateX(-55deg);transform-origin:50% 100%}
+.spr{position:absolute;width:calc(var(--bw) * .062);transform:translate(-50%,-100%) rotateZ(-45deg) rotateX(-57deg);transform-origin:50% 100%}
 .spr svg{display:block;width:100%;height:auto;overflow:visible}
 .bld{width:calc(var(--bw) * .068)}
 .rent{display:block;width:max-content;margin:0 auto 2px;background:var(--pc);color:#fff;border:2px solid #fff;border-radius:999px;padding:0 .45em;font-weight:800;font-size:calc(var(--bw) * .016);line-height:1.35;box-shadow:0 2px 3px #0005}
@@ -46,12 +47,13 @@ input,select{font:inherit;font-size:16px;min-height:44px;padding:6px 12px;border
 @keyframes hop{50%{transform:translateY(-28%)}}
 .tok.gone{display:none}
 
-.hud{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#fffdf5f0;color:#2a1d00;border:3px solid #e2b33c;border-radius:18px;box-shadow:0 8px 24px #0006;display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 18px;text-align:center;width:min(360px,80vw);transition:opacity .25s,transform .25s;z-index:5}
-.hud.busy{opacity:0;transform:translate(-50%,-40%);pointer-events:none}
-.who{font-size:clamp(17px,2.2vw,22px);font-weight:800;line-height:1.1}
+/* Bảng điều khiển nằm gọn trong lòng bàn cờ (phần tranh ở giữa, không có ô nào) */
+.hud{position:absolute;left:50%;top:var(--by,52%);transform:translate(-50%,-50%);background:#fffdf5eb;color:#2a1d00;border:3px solid #e2b33c;border-radius:18px;box-shadow:0 8px 24px #0005;display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 14px;text-align:center;width:clamp(210px,calc(var(--bw) * .27),300px);z-index:5}
+.hud.busy .msg,.hud.busy .acts,.hud.busy .card{display:none}
+.who{font-size:18px;font-weight:800;line-height:1.1}
 .who i{display:inline-block;width:.8em;height:.8em;border-radius:50%;background:var(--pc);vertical-align:-.05em;margin-right:6px}
 .dice{display:flex;gap:10px}
-.die{width:clamp(34px,5vw,50px);aspect-ratio:1;background:#fff;border-radius:22%;box-shadow:0 3px 0 #0003,inset 0 0 0 1px #0001;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:14%}
+.die{width:clamp(32px,calc(var(--bw) * .045),48px);aspect-ratio:1;background:#fff;border-radius:22%;box-shadow:0 3px 0 #0003,inset 0 0 0 1px #0001;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:14%}
 .die s{background:#10262d;border-radius:50%;margin:12%;visibility:hidden}
 .die s.on{visibility:visible}
 .die.spin{animation:spin .35s ease-out}
@@ -60,20 +62,33 @@ input,select{font:inherit;font-size:16px;min-height:44px;padding:6px 12px;border
 .card{background:#fff;color:#10262d;border-radius:10px;padding:4px 12px;border-left:6px solid #e8364f;font-weight:700;font-size:15px}
 .acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
 
-.pc{position:absolute;display:flex;gap:8px;align-items:center;background:var(--card);border-radius:16px;padding:4px 14px 4px 4px;border:3px solid transparent;box-shadow:0 4px 12px #0004;max-width:44vw;z-index:4;transition:border-color .2s,transform .2s}
-.pc .av{width:46px;flex:none;background:color-mix(in srgb,var(--pc) 25%,#fff);border-radius:12px;padding:2px 4px 0}
-.pc b{display:block;font-size:16px;line-height:1.15;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.pc em{display:block;font-style:normal;font-weight:800;font-size:20px;line-height:1.1;color:light-dark(#8a5a00,var(--acc))}
-.pc small{display:block;font-size:13px;color:var(--muted);line-height:1.2}
-.pc.now{border-color:var(--acc);transform:scale(1.05)}
+/* Thẻ người chơi gọn ở 4 góc, nằm ngoài hình thoi của bàn cờ */
+.pc{position:absolute;display:flex;gap:8px;align-items:center;background:var(--card);border-radius:14px;padding:3px 12px 3px 3px;border:3px solid transparent;box-shadow:0 4px 12px #0004;width:max-content;max-width:min(230px,40vw);z-index:4;transition:border-color .2s}
+.pc .av{width:40px;flex:none;background:color-mix(in srgb,var(--pc) 25%,#fff);border-radius:10px;padding:2px 3px 0}
+.pc b{display:block;font-size:15px;line-height:1.15;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pc em{display:block;font-style:normal;font-weight:800;font-size:18px;line-height:1.1;color:light-dark(#8a5a00,var(--acc))}
+.pc small{display:block;font-size:13px;color:var(--muted);line-height:1.2;white-space:nowrap}
+.pc.now{border-color:var(--acc)}
 .pc.out{opacity:.45}
-.c0{left:12px;top:12px}.c1{right:12px;top:12px}.c2{right:12px;bottom:12px}.c3{left:12px;bottom:12px}
-.logbox{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);z-index:4;width:min(380px,90vw);background:var(--card);border-radius:12px;box-shadow:0 4px 12px #0004}
-.logbox summary{cursor:pointer;padding:8px 14px;font-weight:700;min-height:40px}
-.logbox ul{list-style:none;margin:0;padding:0 14px 10px;max-height:200px;overflow:auto;font-size:14px}
+.c0{left:10px;top:10px}.c1{right:10px;top:10px}.c2{right:10px;bottom:10px}.c3{left:10px;bottom:10px}
+.hdr{display:flex;gap:8px;align-items:center;flex:none;white-space:nowrap}
+@media(max-width:480px){h1{font-size:16px;white-space:nowrap}header{padding:0 10px}.hdr button,.logbox summary{padding:0 10px}.hdr .logbox ul{position:fixed;right:10px;top:60px}}
+.logbox{position:relative}
+.logbox summary{list-style:none;cursor:pointer;color:#fff;font-weight:700;min-height:44px;display:flex;align-items:center;padding:0 14px;border-radius:12px;box-shadow:inset 0 0 0 2px #fff}
+.logbox summary::-webkit-details-marker{display:none}
+.logbox ul{position:absolute;right:0;top:calc(100% + 6px);z-index:20;width:min(360px,90vw);list-style:none;margin:0;padding:8px 14px;max-height:50vh;overflow:auto;font-size:14px;background:var(--card);border-radius:12px;box-shadow:0 8px 20px #0006}
 .logbox li{padding:2px 0;border-bottom:1px solid light-dark(#0001,#fff1)}
-@media(max-width:700px){.pc{padding-right:8px}.pc .av{width:34px}.pc em{font-size:16px}.pc small{display:none}.logbox{display:none}
-  .hud{top:auto;bottom:72px;transform:translateX(-50%);width:min(360px,92vw)}.hud.busy{transform:translate(-50%,20%)}}
+.pc small{display:none}
+@media(min-width:1100px) and (min-height:700px){.pc small{display:block}}
+/* Màn hình dọc (điện thoại, máy tính bảng): bàn cờ lên trên, bảng điều khiển xuống dưới */
+@media(orientation:portrait){.pc{padding-right:8px}.pc .av{width:32px}.pc em{font-size:15px}
+  .hud{top:auto;bottom:66px;transform:translateX(-50%);width:min(360px,calc(100vw - 20px));min-height:200px;justify-content:center}}
+/* Màn hình thấp nằm ngang: thẻ người chơi thành cột trái, bảng điều khiển cột phải, bàn cờ ở giữa */
+@media(max-height:560px) and (orientation:landscape){
+  .stage{--bw:calc(min(calc((100vw - 380px) / 1.4),calc((100dvh - 56px) / .84)) * var(--fit,1))}
+  #cards{position:absolute;left:8px;top:8px;bottom:8px;display:flex;flex-direction:column;gap:6px;z-index:4}
+  .pc{position:static;max-width:170px}.pc .av{width:30px}.pc em{font-size:15px}
+  .hud{left:auto;right:8px;top:50%;transform:translateY(-50%);width:180px}}
 
 .setup{background:var(--card);border-radius:18px;padding:24px;max-width:520px;width:calc(100% - 32px);margin:24px auto;display:grid;gap:12px}
 .setup h2{margin:0;font-size:28px;line-height:1.1}
@@ -84,7 +99,7 @@ input,select{font:inherit;font-size:16px;min-height:44px;padding:6px 12px;border
 </style>
 </head>
 <body>
-<header><h1>Hành Trình Việt Nam</h1><button class="ghost hide" id="restart" style="color:#fff">Ván mới</button></header>
+<header><h1>Hành Trình Việt Nam</h1><div class="hdr hide" id="hdr"><details class="logbox"><summary>Nhật ký</summary><ul id="log"></ul></details><button class="ghost" id="restart" style="color:#fff">Ván mới</button></div></header>
 
 <form class="setup" id="setup">
   <h2>Chọn người chơi</h2>
@@ -99,7 +114,6 @@ input,select{font:inherit;font-size:16px;min-height:44px;padding:6px 12px;border
   <div class="board" id="board"></div>
   <div class="hud" id="hud" aria-live="polite"></div>
   <div id="cards"></div>
-  <details class="logbox"><summary>Nhật ký ván chơi</summary><ul id="log"></ul></details>
 </div>
 
 <script src="rules.js"></script>
@@ -111,7 +125,6 @@ const PC = ['#ff4d6d', '#14a89a', '#e09400', '#8338ec'];
 const DEF = ['An', 'Bình', 'Chi', 'Dũng'];
 const SPECIAL = { start: '+200 khi đi qua', jail: 'Bị giam 3 lượt', festival: 'Tiền thuê ×2', airport: 'Bay tùy chọn', tax: 'Đóng thuế', chance: 'Rút thẻ' };
 const PIPS = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
-const TILT = 'rotateX(55deg) rotateZ(45deg)';
 const $ = id => document.getElementById(id);
 const esc = v => String(v).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const xu = n => n.toLocaleString('vi-VN');
@@ -183,15 +196,6 @@ function isTarget(i) {
   if (busy) return false;
   if (g.phase === 'pick') return g.owner[i] === g.turn && g.board[i].kind === 'land';
   return g.phase === 'roll' && p.fly && i !== p.pos;
-}
-
-// ---------- Camera ----------
-// Toàn cảnh: scale 1. Đi theo: dời mặt bàn để ô i vào giữa rồi phóng to.
-function camera(i) {
-  const b = $('board');
-  if (i === null || calm.matches) { b.style.transform = `${TILT} scale(1) translate(0px,0px)`; return; }
-  const [x, y] = center(i);
-  b.style.transform = `${TILT} scale(1.9) translate(${b.offsetWidth / 2 - x}px,${b.offsetHeight / 2 - y}px)`;
 }
 
 // ---------- Quân cờ ----------
@@ -270,38 +274,88 @@ function render() {
     <span class="av">${chibi(PC[k], k)}</span><span><b>${esc(q.name)}</b><em>${xu(q.cash)}</em>
     <small>${q.out ? 'Phá sản' : `${g.owner.filter(o => o === k).length} ô · tài sản ${xu(Rules.worth(g, k))}${q.jail ? ' · trong tù' : ''}${q.jailCard ? ' · thẻ ra tù' : ''}${q.fly ? ' · vé bay' : ''}`}</small></span></div>`).join('');
   $('log').innerHTML = g.log.slice().reverse().map(m => `<li>${esc(m)}</li>`).join('');
+  shrinkHud();
   spin = false;
   window.claude?.hot?.snapshot(() => ({ g }));
 }
 
-// Áp dụng lệnh, rồi cho quân đi từng ô với camera đi theo, xong mới hiện lựa chọn tiếp theo.
+// Áp dụng lệnh, xúc xắc lăn ở giữa bàn, quân đi từng ô (camera đứng yên), xong mới hiện lựa chọn tiếp theo.
 async function act(a) {
   if (busy) return;
   const prev = g, k = prev.turn, from = prev.players[k].pos;
   g = Rules.apply(g, a);
   if (g === prev) return;
   info = '';
+  spin = a.type === 'roll';
   const to = g.players[k].pos;
-  if (to === from || calm.matches) { spin = a.type === 'roll'; render(); return; }
+  if (to === from || calm.matches) { render(); return; }
   busy = true;
   render();
   if (a.type === 'roll') {
-    await sleep(300);
+    await sleep(450);
     const n = a.dice[0] + a.dice[1];
     let at = from;
-    for (let s = 1; s <= n; s++) { at = (from + s) % g.board.length; place(k, at); hop(k); camera(at); await sleep(240); }
+    for (let s = 1; s <= n; s++) { at = (from + s) % g.board.length; place(k, at); hop(k); await sleep(220); }
     // thẻ cơ hội hoặc vào tù: nhảy thẳng tới ô cuối
-    if (at !== to) { await sleep(300); place(k, to); hop(k); camera(to); await sleep(450); }
-  } else { camera(to); await sleep(250); place(k, to); hop(k); await sleep(450); }
-  await sleep(250);
+    if (at !== to) { await sleep(350); place(k, to); hop(k); await sleep(300); }
+  } else { place(k, to); hop(k); await sleep(400); }
+  await sleep(200);
   busy = false;
-  spin = a.type === 'roll';
-  camera(null);
+  fit(); // màn hình có thể đã đổi cỡ trong lúc quân đi
   render();
 }
 
-function show(ui) { $('setup').classList.toggle('hide', ui !== 'setup'); $('game').classList.toggle('hide', ui !== 'game'); $('restart').classList.toggle('hide', ui !== 'game'); }
-function begin(state) { g = state; busy = false; show('game'); makeTokens(); camera(null); render(); }
+// ---------- Canh bàn cờ cho vừa màn hình ----------
+// Phối cảnh làm cạnh gần to hơn cạnh xa, nên đo vị trí thật của các ô rồi phóng/dời bàn cho vừa khoảng trống.
+const mq = { port: matchMedia('(orientation:portrait)'), land: matchMedia('(max-height:560px) and (orientation:landscape)') };
+function union(sel) {
+  const u = { left: 1e9, top: 1e9, right: -1e9, bottom: -1e9 };
+  for (const e of document.querySelectorAll(sel)) {
+    const r = e.getBoundingClientRect();
+    u.left = Math.min(u.left, r.left); u.top = Math.min(u.top, r.top); u.right = Math.max(u.right, r.right); u.bottom = Math.max(u.bottom, r.bottom);
+  }
+  return u;
+}
+function avail() {
+  const s = $('game').getBoundingClientRect(), h = $('hud').getBoundingClientRect();
+  const a = { left: s.left + 8, top: s.top + 8, right: s.right - 8, bottom: s.bottom - 8 };
+  if (mq.port.matches) { a.top = union('.c0,.c1').bottom + 6; a.bottom = h.top - 6; }
+  else if (mq.land.matches) { a.left = $('cards').getBoundingClientRect().right + 6; a.right = h.left - 6; }
+  return a;
+}
+function fit() {
+  const st = $('game'), b = $('board'), hud = $('hud');
+  st.style.setProperty('--fit', 1); b.style.translate = '0px 0px'; hud.style.left = hud.style.top = hud.style.bottom = hud.style.scale = '';
+  if (mq.port.matches) hud.style.bottom = st.getBoundingClientRect().bottom - union('.c2,.c3').top + 8 + 'px'; // bảng nằm ngay trên 2 thẻ dưới
+  for (let n = 0; n < 3; n++) {
+    const a = avail(), u = union('.tile'), lift = b.offsetWidth * .14; // chừa chỗ cho nhà cao + bảng tiền thuê ở hàng xa nhất
+    const k = Math.min((a.right - a.left) / (u.right - u.left), (a.bottom - a.top) / (u.bottom - u.top + lift));
+    st.style.setProperty('--fit', (parseFloat(st.style.getPropertyValue('--fit')) * k).toFixed(4));
+    const v = union('.tile'), [tx = 0, ty = 0] = (b.style.translate || '0px').split(' ').map(parseFloat);
+    b.style.translate = `${tx + (a.left + a.right) / 2 - (v.left + v.right) / 2}px ${ty + (a.top + lift + a.bottom) / 2 - (v.top + v.bottom) / 2}px`;
+  }
+  if (!mq.port.matches && !mq.land.matches) { // bảng điều khiển vào đúng giữa lòng bàn cờ
+    const s = st.getBoundingClientRect(), c = [0, 10, 20, 30].map(i => tileEl(i).getBoundingClientRect());
+    hud.style.left = c.reduce((x, r) => x + r.left + r.width / 2, 0) / 4 - s.left + 'px';
+    // dời lên một chút: hàng ô gần người xem có nhà cao, cột tiền thuê dễ chạm đáy bảng
+    hud.style.top = c.reduce((y, r) => y + r.top + r.height / 2, 0) / 4 - s.top - b.offsetWidth * .035 + 'px';
+  }
+}
+// Bảng giữa lòng bàn cờ: nếu nội dung (vd. câu hỏi mua) làm bảng chạm ô hoặc nhà thì thu nhỏ dần, tối đa còn 60%.
+function shrinkHud() {
+  const hud = $('hud');
+  hud.style.scale = '';
+  if (mq.port.matches || mq.land.matches) return;
+  const things = [...document.querySelectorAll('.tile,.bld')].map(e => e.getBoundingClientRect());
+  for (let s = 1; s >= .6; s -= .05) {
+    hud.style.scale = s;
+    const h = hud.getBoundingClientRect();
+    if (!things.some(t => h.left < t.right && t.left < h.right && h.top < t.bottom && t.top < h.bottom)) return;
+  }
+}
+
+function show(ui) { $('setup').classList.toggle('hide', ui !== 'setup'); $('game').classList.toggle('hide', ui !== 'game'); $('hdr').classList.toggle('hide', ui !== 'game'); }
+function begin(state) { g = state; busy = false; show('game'); makeTokens(); render(); fit(); render(); }
 
 $('setup').addEventListener('submit', e => {
   e.preventDefault();
@@ -334,7 +388,7 @@ $('game').addEventListener('click', e => {
   render();
 });
 $('board').addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('tile')) { e.preventDefault(); e.target.click(); } });
-const ro = new ResizeObserver(() => { if (g && !busy) { camera(null); render(); } });
+const ro = new ResizeObserver(() => { if (g && !busy && !$('game').classList.contains('hide')) { fit(); render(); } });
 ro.observe($('game'));
 
 const start = d => { if (d?.g) begin(d.g); };

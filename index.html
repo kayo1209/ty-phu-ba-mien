@@ -30,13 +30,22 @@ input,select{font:inherit;font-size:16px;min-height:44px;padding:6px 12px;border
 .tile.own{box-shadow:inset 0 0 0 clamp(2px,.4vw,4px) var(--pc);background:color-mix(in srgb,var(--pc) 18%,transparent)}
 .tile.target{outline:3px dashed #fff;outline-offset:-3px;animation:pulse .8s infinite alternate}
 @keyframes pulse{to{background:#ffc93c90}}
+/* ô người đang tới lượt đứng: vòng sáng màu người chơi */
+.tile.here{box-shadow:inset 0 0 0 clamp(2px,.4vw,4px) #fff,0 0 calc(var(--bw) * .02) calc(var(--bw) * .006) var(--hc);animation:here 1.1s ease-in-out infinite alternate}
+@keyframes here{to{background:color-mix(in srgb,var(--hc) 30%,transparent)}}
+/* tiền bay lên trên thẻ người chơi */
+#fx{position:absolute;inset:0;pointer-events:none;z-index:9}
+.money{position:absolute;transform:translate(-50%,-50%);font-weight:800;font-size:22px;padding:0 10px;border-radius:999px;color:#fff;border:2px solid #fff;box-shadow:0 3px 8px #0006;white-space:nowrap;animation:float 1.6s ease-out forwards}
+.money.side-r{transform:translate(0,-50%)}.money.side-l{transform:translate(-100%,-50%)}
+.money.up{background:#1f9d55}.money.down{background:#d7263d}
+@keyframes float{0%{opacity:0;translate:0 10px;scale:.6}15%{opacity:1;translate:0 0;scale:1.1}25%{scale:1}80%{opacity:1}100%{opacity:0;translate:0 -42px}}
 .tag{position:absolute;top:3px;left:50%;transform:translateX(-50%);background:#fffdf5ee;color:#3a2a00;border-radius:999px;padding:0 .5em;font-weight:800;white-space:nowrap;border-left:.55em solid var(--gc);box-shadow:0 1px 2px #0004}
 .fest{position:absolute;top:3px;right:3px;background:#e8364f;color:#fff;border-radius:4px;padding:0 3px;font-weight:800}
 
 /* Nhà và nhân vật: đặt trên mặt bàn rồi xoay ngược lại để luôn đứng thẳng, quay mặt về camera */
 .pcs{position:absolute;inset:0;transform-style:preserve-3d;pointer-events:none}
 .spr{position:absolute;width:calc(var(--bw) * .062);transform:translate(-50%,-100%) rotateZ(-45deg) rotateX(-57deg);transform-origin:50% 100%}
-.spr svg{display:block;width:100%;height:auto;overflow:visible}
+.spr svg{display:block;width:100%;height:auto;overflow:visible;filter:drop-shadow(2px 3px 1.5px #0004)}
 .bld{width:calc(var(--bw) * .068)}
 .rent{display:block;width:max-content;margin:0 auto 2px;background:var(--pc);color:#fff;border:2px solid #fff;border-radius:999px;padding:0 .45em;font-weight:800;font-size:calc(var(--bw) * .016);line-height:1.35;box-shadow:0 2px 3px #0005}
 .bld.new svg{animation:rise .45s cubic-bezier(.3,1.5,.5,1);transform-origin:50% 100%}
@@ -50,14 +59,17 @@ input,select{font:inherit;font-size:16px;min-height:44px;padding:6px 12px;border
 /* Bảng điều khiển nằm gọn trong lòng bàn cờ (phần tranh ở giữa, không có ô nào) */
 .hud{position:absolute;left:50%;top:var(--by,52%);transform:translate(-50%,-50%);background:#fffdf5eb;color:#2a1d00;border:3px solid #e2b33c;border-radius:18px;box-shadow:0 8px 24px #0005;display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 14px;text-align:center;width:clamp(210px,calc(var(--bw) * .27),300px);z-index:5}
 .hud.busy .msg,.hud.busy .acts,.hud.busy .card{display:none}
-.who{font-size:18px;font-weight:800;line-height:1.1}
+.who{font-size:18px;font-weight:800;line-height:1.1;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .who i{display:inline-block;width:.8em;height:.8em;border-radius:50%;background:var(--pc);vertical-align:-.05em;margin-right:6px}
 .dice{display:flex;gap:10px}
-.die{width:clamp(32px,calc(var(--bw) * .045),48px);aspect-ratio:1;background:#fff;border-radius:22%;box-shadow:0 3px 0 #0003,inset 0 0 0 1px #0001;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:14%}
-.die s{background:#10262d;border-radius:50%;margin:12%;visibility:hidden}
+/* Xúc xắc đỏ: mặt trên sáng, cạnh dưới tối tạo cảm giác khối; lăn bằng xoay 3D */
+.dice{perspective:300px}
+.die{width:clamp(36px,calc(var(--bw) * .055),56px);aspect-ratio:1;background:radial-gradient(circle at 30% 25%,#ff6b6b,#e01e2b 55%,#b0101c);border-radius:24%;box-shadow:0 5px 0 #7d0a12,0 8px 10px #0005,inset 0 2px 0 #ffffff55;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:15%}
+.die s{background:#fff;border-radius:50%;margin:13%;visibility:hidden;box-shadow:inset 0 1px 1px #0004}
 .die s.on{visibility:visible}
-.die.spin{animation:spin .35s ease-out}
-@keyframes spin{from{transform:rotate(-200deg) scale(.6)}}
+.die.spin{animation:spin .6s cubic-bezier(.2,.8,.3,1)}
+.die.spin+.die.spin{animation-delay:.06s}
+@keyframes spin{0%{transform:translateY(-60%) rotateX(540deg) rotateZ(-200deg) scale(.7)}70%{transform:translateY(6%) rotateX(-10deg) rotateZ(8deg)}}
 .msg{font-size:15px;max-width:34ch}
 .card{background:#fff;color:#10262d;border-radius:10px;padding:4px 12px;border-left:6px solid #e8364f;font-weight:700;font-size:15px}
 .acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
@@ -114,6 +126,7 @@ input,select{font:inherit;font-size:16px;min-height:44px;padding:6px 12px;border
   <div class="board" id="board"></div>
   <div class="hud" id="hud" aria-live="polite"></div>
   <div id="cards"></div>
+  <div id="fx" aria-hidden="true"></div>
 </div>
 
 <script src="rules.js"></script>
@@ -130,7 +143,7 @@ const esc = v => String(v).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const xu = n => n.toLocaleString('vi-VN');
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
-let g = null, info = '', spin = false, busy = false, toks = [], seen = new Set();
+let g = null, shown = null, info = '', spin = false, busy = false, toks = [], seen = new Set();
 
 // ---------- Hình vẽ (SVG tự vẽ) ----------
 const SKIN = '#ffe0c7', HAIR = '#3a2418';
@@ -187,8 +200,9 @@ function tileHTML(t, i) {
     if (o === null) body = `<span class="tag" style="--gc:${t.kind === 'land' ? GROUP[t.group] : BEACH}">${xu(t.price)}</span>`;
     if (g.festival === i) body += '<span class="fest">×2</span>';
   }
-  const cls = ['tile', o !== null ? 'own' : '', isTarget(i) ? 'target' : ''].join(' ');
-  return `<div class="${cls}" style="grid-area:${r}/${c};${o !== null ? `--pc:${PC[o]}` : ''}" data-i="${i}" tabindex="0" role="button" aria-label="${esc(t.name)}">${body}</div>`;
+  const here = !busy && g.phase !== 'over' && g.players[g.turn].pos === i;
+  const cls = ['tile', o !== null ? 'own' : '', isTarget(i) ? 'target' : '', here ? 'here' : ''].join(' ');
+  return `<div class="${cls}" style="grid-area:${r}/${c};${o !== null ? `--pc:${PC[o]};` : ''}${here ? `--hc:${PC[g.turn]}` : ''}" data-i="${i}" tabindex="0" role="button" aria-label="${esc(t.name)}">${body}</div>`;
 }
 
 function isTarget(i) {
@@ -270,9 +284,9 @@ function render() {
     <div class="msg">${prompt()}</div>
     <div class="acts">${actions()}</div>`;
   $('hud').classList.toggle('busy', busy);
-  $('cards').innerHTML = g.players.map((q, k) => `<div class="pc c${k}${k === g.turn && g.phase !== 'over' ? ' now' : ''}${q.out ? ' out' : ''}" style="--pc:${PC[k]}">
+  $('cards').innerHTML = (shown || g).players.map((q, k) => `<div class="pc c${k}${k === g.turn && g.phase !== 'over' ? ' now' : ''}${q.out ? ' out' : ''}" style="--pc:${PC[k]}">
     <span class="av">${chibi(PC[k], k)}</span><span><b>${esc(q.name)}</b><em>${xu(q.cash)}</em>
-    <small>${q.out ? 'Phá sản' : `${g.owner.filter(o => o === k).length} ô · tài sản ${xu(Rules.worth(g, k))}${q.jail ? ' · trong tù' : ''}${q.jailCard ? ' · thẻ ra tù' : ''}${q.fly ? ' · vé bay' : ''}`}</small></span></div>`).join('');
+    <small>${q.out ? 'Phá sản' : `${(shown || g).owner.filter(o => o === k).length} ô · tài sản ${xu(Rules.worth(shown || g, k))}${q.jail ? ' · trong tù' : ''}${q.jailCard ? ' · thẻ ra tù' : ''}${q.fly ? ' · vé bay' : ''}`}</small></span></div>`).join('');
   $('log').innerHTML = g.log.slice().reverse().map(m => `<li>${esc(m)}</li>`).join('');
   shrinkHud();
   spin = false;
@@ -288,8 +302,8 @@ async function act(a) {
   info = '';
   spin = a.type === 'roll';
   const to = g.players[k].pos;
-  if (to === from || calm.matches) { render(); return; }
-  busy = true;
+  if (to === from || calm.matches) { render(); money(prev); return; }
+  busy = true; shown = prev; // thẻ người chơi giữ số tiền cũ tới khi quân dừng
   render();
   if (a.type === 'roll') {
     await sleep(450);
@@ -300,9 +314,33 @@ async function act(a) {
     if (at !== to) { await sleep(350); place(k, to); hop(k); await sleep(300); }
   } else { place(k, to); hop(k); await sleep(400); }
   await sleep(200);
-  busy = false;
+  busy = false; shown = null;
   fit(); // màn hình có thể đã đổi cỡ trong lúc quân đi
   render();
+  money(prev);
+}
+// số tiền thay đổi bay lên trên thẻ từng người
+function money(prev) {
+  const s = $('game').getBoundingClientRect();
+  g.players.forEach((p, k) => {
+    const d = p.cash - prev.players[k].cash, c = document.querySelector('.pc.c' + k);
+    if (!d || !c) return;
+    const r = c.getBoundingClientRect(), el = document.createElement('div');
+    el.className = 'money ' + (d > 0 ? 'up' : 'down');
+    el.textContent = (d > 0 ? '+' : '−') + xu(Math.abs(d));
+    // màn dọc: ngay trên/dưới thẻ; màn ngang: bên cạnh thẻ, phía hướng vào bàn cờ
+    if (mq.port.matches) {
+      el.style.left = r.left + r.width / 2 - s.left + 'px';
+      el.style.top = (r.top - s.top < s.height / 2 ? r.bottom + 30 : r.top - 30) - s.top + 'px';
+    } else {
+      const left = r.left + r.width / 2 - s.left < s.width / 2;
+      el.classList.add(left ? 'side-r' : 'side-l');
+      el.style.left = (left ? r.right + 10 : r.left - 10) - s.left + 'px';
+      el.style.top = r.top + r.height / 2 - s.top + 'px';
+    }
+    $('fx').append(el);
+    setTimeout(() => el.remove(), 1700);
+  });
 }
 
 // ---------- Canh bàn cờ cho vừa màn hình ----------

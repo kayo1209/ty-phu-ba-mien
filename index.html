@@ -43,6 +43,7 @@ input,select{font:inherit;font-size:16px;min-height:44px;padding:6px 12px;border
 .bld{width:calc(var(--bw) * .085)}
 .rent,.festb{display:block;width:max-content;margin:0 auto 2px;background:var(--pc);color:#fff;border:2px solid #fff;border-radius:999px;padding:0 .45em;font-weight:800;font-size:max(9px,calc(var(--bw) * .019));line-height:1.35;box-shadow:0 2px 3px #0005;text-shadow:0 1px 1px #0006}
 .festb{background:#e8364f}
+.tags{display:block}
 .bld.new svg{animation:rise .45s cubic-bezier(.3,1.5,.5,1);transform-origin:50% 100%}
 @keyframes rise{from{transform:scaleY(0)}}
 .tok{width:calc(var(--bw) * .062);transition:left .2s ease-out,top .2s ease-out;z-index:2}
@@ -132,8 +133,13 @@ input,select{font:inherit;font-size:16px;min-height:44px;padding:6px 12px;border
   .board{grid-template:1.68fr repeat(7,1fr) 1.68fr/1.68fr repeat(7,1fr) 1.68fr;transform:rotateX(56.2deg) rotateZ(45deg)}
   .spr{transform:translate(-50%,-100%) rotateZ(-45deg) rotateX(-56.2deg)}
   /* bảng điều khiển che đúng xúc xắc và nhãn "Lượt của bạn" vẽ sẵn giữa sân */
-  .hud{left:672px;top:424px;width:236px;min-height:232px;justify-content:center;background:#123826;border:3px solid #ffffff66;border-radius:24px;padding:10px;box-sizing:border-box}
-  .hud .msg{background:none;padding:0}
+  .near{transform-style:preserve-3d}
+  .near .tags{position:absolute;left:50%;top:100%;transform:translate3d(-50%,0,80px);/* nâng lên để mặt ô không cắt ngang */margin-top:calc(var(--bw) * .02)}
+  .nl .tags{margin-left:calc(var(--bw) * -.062)}.nr .tags{margin-left:calc(var(--bw) * .062)}
+  /* neo mép dưới, nội dung dài thì cao lên phía sân rộng, không lấn xuống ô gần Bắt đầu */
+  .hud{left:672px;top:auto;bottom:220px;transform:translateX(-50%);gap:6px;width:212px;min-height:232px;justify-content:center;background:#123826;border:3px solid #ffffff66;border-radius:24px;padding:10px;box-sizing:border-box}
+  .hud .msg{background:none;padding:0;font-size:13px;line-height:1.3}
+  .hud .die{width:46px}.hud .who{font-size:14px;padding:4px 8px;letter-spacing:0;white-space:normal}.hud .acts{gap:6px}.hud button{font-size:14px;padding:4px 6px;min-width:60px}
   .c0{left:16px;top:16px}.c1{right:16px;top:16px}.c2{right:16px;bottom:14px}.c3{left:16px;bottom:14px}
   .pc{max-width:none}
   .pc .av{width:86px;height:86px}
@@ -303,7 +309,10 @@ function makeTokens() {
   });
 }
 function place(k, i) {
-  const n = g.players.length, [x, y] = center(i, (k - (n - 1) / 2) * .2);
+  const n = g.players.length, dx = (k - (n - 1) / 2) * .2, t = tileEl(i);
+  let [x, y] = center(i, dx);
+  if (mq.scr.matches && i > 24) x = t.offsetLeft + t.offsetWidth * (.8 + dx / 2); // 2 cạnh gần: đứng lùi ra mép ngoài để bảng giữa sân không che
+  if (mq.scr.matches && i > 0 && i < 8) y = t.offsetTop + t.offsetHeight * .8;
   toks[k].style.left = x + 'px';
   toks[k].style.top = y + 'px';
 }
@@ -338,7 +347,7 @@ function prompt() {
     const { type, tile } = g.pending;
     return type === 'buyout' ? `Muốn mua lại ${esc(g.board[tile].name)} với giá gấp đôi không?` : type === 'upgrade' ? `Xây thêm ở ${esc(g.board[tile].name)}?` : `${esc(g.board[tile].name)} chưa có chủ.`;
   }
-  if (p.jail) return `Đang bị giam ở ${esc(g.board[p.pos].name)} (còn ${p.jail} lượt). Đổ ra đôi thì ra tù và đi luôn; dùng thẻ hoặc nộp ${Rules.JAIL_FINE} xu thì ra rồi đổ xúc xắc như thường.`;
+  if (p.jail) return `Bị giam ở ${esc(g.board[p.pos].name)}, còn ${p.jail} lượt. Đổ ra đôi thì ra và đi luôn; dùng thẻ hoặc nộp ${Rules.JAIL_FINE} xu thì ra rồi đổ như thường.`;
   if (p.fly) return g.board.some((_, j) => Rules.canFly(g, p, j)) ? `Trả ${Rules.FLY_COST} xu: bấm vào một đất trống để bay tới, hoặc đổ xúc xắc như thường.` : `Không bay được (cần ${Rules.FLY_COST} xu và còn đất trống). Đổ xúc xắc như thường.`;
   return info || esc(g.log.at(-1));
 }
@@ -355,10 +364,11 @@ function render() {
     if (t.kind !== 'land' && t.kind !== 'beach') return '';
     const o = g.owner[i], [x, y] = center(i), gc = t.kind === 'land' ? GROUP[t.group] : BEACH;
     // đất trống: bảng giá màu nhóm đứng trên ô (hình không có dải màu nhóm)
-    if (o === null) return `<div class="spr" style="left:${x}px;top:${y}px;--pc:${gc}"><span class="rent">${xu(t.price)}</span></div>`;
+    const near = i < 8 ? ' near nl' : i > 24 ? ' near nr' : ''; // 2 cạnh gần người xem: khung ảnh mẫu đưa giá ra mép ngoài bàn
+    if (o === null) return `<div class="spr${near}" style="left:${x}px;top:${y}px;--pc:${gc}"><span class="tags"><span class="rent">${xu(t.price)}</span></span></div>`;
     const key = `${i}-${g.level[i]}-${o}`;
     keys.add(key);
-    return `<div class="spr bld${seen.has(key) ? '' : ' new'}" style="left:${x}px;top:${y}px;--pc:${PC[o]}">${g.festival === i ? `<span class="festb">×${Rules.festX(g)}</span>` : ''}<span class="rent">${xu(Rules.rent(g, i))}</span>${building(t, g.level[i], PC[o])}</div>`;
+    return `<div class="spr bld${near}${seen.has(key) ? '' : ' new'}" style="left:${x}px;top:${y}px;--pc:${PC[o]}"><span class="tags">${g.festival === i ? `<span class="festb">×${Rules.festX(g)}</span>` : ''}<span class="rent">${xu(Rules.rent(g, i))}</span></span>${building(t, g.level[i], PC[o])}</div>`;
   }).join('');
   seen = keys;
   toks.forEach((el, k) => {

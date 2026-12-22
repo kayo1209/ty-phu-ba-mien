@@ -30,9 +30,6 @@ input,select{font:inherit;font-size:16px;min-height:44px;padding:6px 12px;border
 .tile.own{box-shadow:inset 0 0 0 clamp(2px,.35vw,4px) var(--pc);background:color-mix(in srgb,var(--pc) 18%,transparent)}
 .tile.target{outline:3px dashed #fff;outline-offset:-3px;animation:pulse .8s infinite alternate}
 @keyframes pulse{to{background:#ffc93c90}}
-/* ô người đang tới lượt đứng: vòng sáng màu người chơi */
-.tile.here{box-shadow:inset 0 0 0 clamp(2px,.35vw,4px) #fff,0 0 calc(var(--bw) * .02) calc(var(--bw) * .006) var(--hc);animation:here 1.1s ease-in-out infinite alternate}
-@keyframes here{to{background:color-mix(in srgb,var(--hc) 30%,transparent)}}
 /* tiền bay lên trên thẻ người chơi */
 #fx{position:absolute;inset:0;pointer-events:none;z-index:9}
 .money{position:absolute;transform:translate(-50%,-50%);font-weight:800;font-size:22px;padding:0 10px;border-radius:999px;color:#fff;border:2px solid #fff;box-shadow:0 3px 8px #0006;white-space:nowrap;animation:float 1.6s ease-out forwards}
@@ -49,7 +46,6 @@ input,select{font:inherit;font-size:16px;min-height:44px;padding:6px 12px;border
 .bld.new svg{animation:rise .45s cubic-bezier(.3,1.5,.5,1);transform-origin:50% 100%}
 @keyframes rise{from{transform:scaleY(0)}}
 .tok{width:calc(var(--bw) * .062);transition:left .2s ease-out,top .2s ease-out;z-index:2}
-.tok.now svg{filter:drop-shadow(0 0 4px #fff) drop-shadow(0 0 2px var(--acc))}
 .tok.hop svg{animation:hop .22s ease-out}
 @keyframes hop{50%{transform:translateY(-28%)}}
 .tok.gone{display:none}
@@ -286,9 +282,8 @@ const texReady = (async () => {
 
 function tileHTML(t, i) {
   const [r, c] = cell(i), o = g.owner[i];
-  const here = !busy && g.phase !== 'over' && g.players[g.turn].pos === i;
-  const cls = ['tile', o !== null ? 'own' : '', isTarget(i) ? 'target' : '', here ? 'here' : ''].join(' ');
-  return `<div class="${cls}" style="grid-area:${r}/${c};${o !== null ? `--pc:${PC[o]};` : ''}${here ? `--hc:${PC[g.turn]}` : ''}" data-i="${i}" tabindex="0" role="button" aria-label="${esc(t.name)}"></div>`;
+  const cls = ['tile', o !== null ? 'own' : '', isTarget(i) ? 'target' : ''].join(' ');
+  return `<div class="${cls}" style="grid-area:${r}/${c};${o !== null ? `--pc:${PC[o]};` : ''}" data-i="${i}" tabindex="0" role="button" aria-label="${esc(t.name)}"></div>`;
 }
 
 function isTarget(i) {
@@ -367,7 +362,6 @@ function render() {
   }).join('');
   seen = keys;
   toks.forEach((el, k) => {
-    el.classList.toggle('now', k === g.turn && g.phase !== 'over');
     el.classList.toggle('gone', g.players[k].out);
     $('pcs').append(el);
     if (!busy) place(k, g.players[k].pos);

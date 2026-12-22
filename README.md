@@ -8,6 +8,8 @@ Game cờ tỷ phú trên trình duyệt, giao diện và bàn cờ 32 ô lấy 
 - **Đảo hoang** (góc Đảo Phú Quốc, nhà giam): tới lượt mình, chọn 1 trong 3 cách: đổ ra đôi (ra tù và đi luôn số vừa đổ), dùng thẻ ra tù, hoặc nộp 200 xu. Dùng thẻ hay nộp tiền thì được đổ xúc xắc đi như thường. Ở tối đa 3 lượt.
 - **Sân bay**: lượt sau được trả 25 xu để bay tới một đất trống bất kỳ (không bay vào đất đã có chủ), hoặc đổ xúc xắc như thường. Bay qua Bắt đầu vẫn được +300.
 - **Đấu trường** (Festival Việt Nam, lễ hội): trả 50 xu mở lễ hội trên một đất (hoặc bãi biển) của mình. Tiền thuê ở đó ×1.8; mỗi lần chọn lại đúng đất đang có lễ hội thì cộng thêm 0.2 (×2.0, ×2.2, …). Chọn đất khác thì quay về ×1.8. Có thể bỏ qua.
+- **Xây nhà**: dừng ở đất trống thì chọn luôn mức muốn mua: chỉ đất, Nhà nhỏ, Nhà lầu hoặc Biệt thự. Dừng lại ở đất của mình thì xây lên thẳng mức cao hơn. Khách sạn chỉ xây được khi đang có Biệt thự và đã qua Bắt đầu ít nhất 1 lần; khách sạn không bị mua lại. Mỗi bậc giá 60% tiền đất.
+- **Mua lại** đất người khác với giá gấp đôi, xong được xây tiếp luôn.
 - Thắng khi: trọn 3 nhóm màu, đủ 4 bãi biển, hoặc là người cuối cùng chưa phá sản.
 
 Tên ô, thứ tự và giá lấy đúng như in trên ảnh (8K = 8 xu); 7 nhóm màu theo dải màu in trên ô; 4 bãi biển là Phú Quốc, Nha Trang, Mũi Né, Sầm Sơn. Khu nghỉ dưỡng không in giá nên game đặt 400. Xem `BOARD` trong `rules.js`.
@@ -40,12 +42,12 @@ node test.js
 | `test.js` | Test cho từng luật + 300 ván chơi ngẫu nhiên |
 | `index.html` | Vẽ bàn cờ và gửi action khi bấm |
 | `assets/scene.webp` | Ảnh mẫu: nền, bàn cờ, khung thẻ; giao diện chỉ vẽ thêm giá, nhà, chủ đất, quân cờ lên trên |
+| `assets/house/<màu><bậc>.webp` | 16 công trình: 4 màu (đỏ, xanh lá, vàng, xanh dương theo thứ tự người chơi) × 4 bậc |
 | `HUONG-DAN-LAM-GAME.md` | Ghi chú thiết kế và lộ trình |
 
 ## Việc tiếp theo
 
 - [ ] Bot để chơi một mình
-- [ ] Mua đất được chọn luôn mức xây
 - [ ] Báo cả bàn khi có người sắp thắng
 - [ ] Thẻ "Ra sân bay", đồng hồ đếm ngược mỗi lượt
 - [ ] Cho người chơi tự chọn ô để bán khi thiếu tiền

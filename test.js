@@ -27,6 +27,26 @@ s = roll(s, 0, 1);
 assert.equal(s.players[1].cash, 1500 - 1);                  // 8 × 0.15 làm tròn
 assert.equal(s.pending.type, 'buyout'); assert.equal(s.pending.cost, 16);
 
+// Mua lại xong được xây tiếp luôn
+s = R.apply(s, { type: 'accept' });
+assert.equal(s.owner[1], 1); assert.equal(s.turn, 1); assert.equal(s.pending.type, 'upgrade');
+s = R.apply(s, { type: 'skip' }); assert.equal(s.level[1], 0); assert.equal(s.turn, 0);
+
+// Chọn mức xây: đất trống được xây thẳng tới Biệt thự, không xây thẳng Khách sạn (Hà Nội 520, mỗi bậc 312)
+const onHN = (own, lv, cash = 5000) => { const t = R.newGame(['An', 'Bình'], cash); t.players[0].pos = HN - 3; t.players[0].laps = 1; if (own) { t.owner[HN] = 0; t.level[HN] = lv; } return roll(t, 1, 2); };
+s = onHN(false, 0); assert.deepEqual(R.builds(s, HN).map(b => b.cost), [520, 832, 1144, 1456]);
+assert.strictEqual(R.apply(s, { type: 'accept', level: 4 }), s);
+s = R.apply(s, { type: 'accept', level: 3 }); assert.equal(s.level[HN], 3); assert.equal(s.owner[HN], 0); assert.equal(s.players[0].cash, 5000 - 1456);
+s = onHN(false, 0, 1000); assert.strictEqual(R.apply(s, { type: 'accept', level: 2 }), s);       // thiếu tiền
+// đất của mình: lên thẳng nhiều bậc, không chọn lùi; Khách sạn chỉ xây được từ Biệt thự
+s = onHN(true, 1); assert.deepEqual(R.builds(s, HN), [{ level: 2, cost: 312 }, { level: 3, cost: 624 }]);
+assert.strictEqual(R.apply(s, { type: 'accept', level: 1 }), s);
+s = R.apply(s, { type: 'accept', level: 3 }); assert.equal(s.level[HN], 3); assert.equal(s.players[0].cash, 5000 - 624);
+s = onHN(true, 3); assert.deepEqual(R.builds(s, HN), [{ level: 4, cost: 312 }]);
+s = R.apply(s, { type: 'accept', level: 4 }); assert.equal(s.level[HN], 4);
+// bãi biển chỉ có một mức
+s = R.newGame(['An', 'Bình']); assert.deepEqual(R.builds(s, 4), [{ level: 0, cost: 120 }]);
+
 // Qua Bắt đầu +300
 s = R.newGame(['An', 'Bình']); s.players[0].pos = 30;
 s = roll(s, 1, 2);                                          // 30 → 1
@@ -121,7 +141,10 @@ for (let g = 0; g < 300; g++) {
       if (p.jail && p.jailCard) t = R.apply(t, { type: 'useCard' });
       else if (p.jail && p.cash > 600) t = R.apply(t, { type: 'payJail' });
       else t = flyTo >= 0 && Math.random() < 0.7 ? R.apply(t, { type: 'fly', tile: flyTo }) : roll(t, d(), d());
-    } else if (t.phase === 'decide') t = R.apply(t, { type: p.cash > t.pending.cost + 200 ? 'accept' : 'skip' });
+    } else if (t.phase === 'decide') {
+      const can = t.pending.type === 'buyout' ? [t.pending] : R.builds(t, t.pending.tile).filter(b => b.cost <= p.cash), pick = can[Math.floor(Math.random() * can.length)];
+      t = R.apply(t, pick && p.cash > pick.cost + 200 ? { type: 'accept', level: pick.level } : { type: 'skip' });
+    }
     else t = R.apply(t, { type: 'pick', tile: t.board.findIndex((_, j) => R.canFest(t, j)) });
     t.players.forEach(q => assert.ok(q.cash >= 0));
     if (t.festival !== null) assert.notEqual(t.owner[t.festival], null);

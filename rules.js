@@ -51,6 +51,15 @@ const Rules = (() => {
   const fullGroup = (s, g, k) => s.board.every((b, j) => b.kind !== 'land' || b.group !== g || s.owner[j] === k);
   const canUpgrade = (s, p, i) => s.level[i] < MAX_LV && (s.level[i] + 1 < MAX_LV || p.laps > 0); // khách sạn: phải qua Bắt đầu 1 lần
 
+  // Các mức xây được chọn ngay lúc dừng ở ô, kèm tổng tiền. Đất trống: từ đất tới Biệt thự.
+  // Đất của mình: lên thẳng mức nào cũng được tới Biệt thự; đang là Biệt thự thì mới lên Khách sạn.
+  function builds(s, i) {
+    const t = s.board[i], empty = s.owner[i] === null, lv = s.level[i];
+    if (t.kind !== 'land') return [{ level: 0, cost: t.price }];
+    const from = empty ? 0 : lv + 1, to = !empty && lv === MAX_LV - 1 ? MAX_LV : MAX_LV - 1;
+    return Array.from({ length: to - from + 1 }, (_, n) => ({ level: from + n, cost: (empty ? t.price : 0) + (from + n - lv) * upCost(t) }));
+  }
+
   function rent(s, i) {
     const t = s.board[i], o = s.owner[i];
     if (o === null) return 0;
@@ -87,19 +96,23 @@ const Rules = (() => {
         return land(s, rnd);
       case 'accept': case 'skip': {
         if (s.phase !== 'decide') return s0;
-        const { type, tile, cost } = s.pending, t = s.board[tile];
+        const { type, tile } = s.pending, t = s.board[tile];
         if (a.type === 'skip') { log(s, `${p.name} bỏ qua`); return endTurn(s); }
-        if (p.cash < cost) return s0;
+        // không ghi mức thì lấy mức thấp nhất
+        const pick = type === 'buyout' ? s.pending : builds(s, tile).find((b, n) => (a.level === undefined ? n === 0 : b.level === a.level));
+        if (!pick || p.cash < pick.cost) return s0;
+        const { cost } = pick;
         p.cash -= cost;
-        if (type === 'upgrade') { s.level[tile]++; log(s, `${p.name} xây ${t.name} lên ${LEVELS[s.level[tile]]} (−${cost})`); }
-        else {
-          if (type === 'buyout') {
-            s.players[s.owner[tile]].cash += cost;
-            if (s.festival === tile) { s.festival = null; s.fest10 = 0; }
-            log(s, `${p.name} mua lại ${t.name} của ${s.players[s.owner[tile]].name} (−${cost})`);
-          } else log(s, `${p.name} mua ${t.name} (−${cost})`);
+        if (type === 'buyout') {
+          s.players[s.owner[tile]].cash += cost;
+          if (s.festival === tile) { s.festival = null; s.fest10 = 0; }
+          log(s, `${p.name} mua lại ${t.name} của ${s.players[s.owner[tile]].name} (−${cost})`);
           s.owner[tile] = s.turn;
+          return canUpgrade(s, p, tile) ? ask(s, 'upgrade', tile, builds(s, tile)[0].cost) : endTurn(s); // mua lại xong được xây tiếp luôn
         }
+        log(s, type === 'upgrade' ? `${p.name} xây ${t.name} lên ${LEVELS[pick.level]} (−${cost})`
+          : `${p.name} mua ${t.name}${pick.level ? ` và xây ${LEVELS[pick.level]}` : ''} (−${cost})`);
+        s.owner[tile] = s.turn; s.level[tile] = pick.level;
         return endTurn(s);
       }
       case 'pick':
@@ -246,7 +259,7 @@ const Rules = (() => {
     return true;
   }
 
-  return { newGame, apply, rent, worth, value, upCost, canUpgrade, canFly, canFest, festX, LEVELS, MAX_LV, JAIL_FINE, FLY_COST, FEST_COST, START_BONUS, BOARD };
+  return { newGame, apply, builds, rent, worth, value, upCost, canUpgrade, canFly, canFest, festX, LEVELS, MAX_LV, JAIL_FINE, FLY_COST, FEST_COST, START_BONUS, BOARD };
 })();
 
 if (typeof module !== 'undefined') module.exports = Rules;

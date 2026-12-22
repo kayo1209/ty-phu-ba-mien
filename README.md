@@ -4,13 +4,22 @@ Game cờ tỷ phú trên trình duyệt, giao diện và bàn cờ 32 ô lấy 
 
 ## Luật chính
 
-- Đi qua hoặc dừng ở **Bắt đầu**: +300 xu.
-- **Đảo hoang** (góc Đảo Phú Quốc, nhà giam): tới lượt mình, chọn 1 trong 3 cách: đổ ra đôi (ra tù và đi luôn số vừa đổ), dùng thẻ ra tù, hoặc nộp 200 xu. Dùng thẻ hay nộp tiền thì được đổ xúc xắc đi như thường. Ở tối đa 3 lượt.
-- **Sân bay**: lượt sau được trả 25 xu để bay tới một đất trống bất kỳ (không bay vào đất đã có chủ), hoặc đổ xúc xắc như thường. Bay qua Bắt đầu vẫn được +300.
-- **Đấu trường** (Festival Việt Nam, lễ hội): trả 50 xu mở lễ hội trên một đất (hoặc bãi biển) của mình. Tiền thuê ở đó ×1.8; mỗi lần chọn lại đúng đất đang có lễ hội thì cộng thêm 0.2 (×2.0, ×2.2, …). Chọn đất khác thì quay về ×1.8. Có thể bỏ qua.
-- **Xây nhà**: dừng ở đất trống thì chọn luôn mức muốn mua: chỉ đất, Nhà nhỏ, Nhà lầu hoặc Biệt thự. Dừng lại ở đất của mình thì xây lên thẳng mức cao hơn. Khách sạn chỉ xây được khi đang có Biệt thự và đã qua Bắt đầu ít nhất 1 lần; khách sạn không bị mua lại. Mỗi bậc giá 60% tiền đất.
-- **Mua lại** đất người khác với giá gấp đôi, xong được xây tiếp luôn.
-- Thắng khi: trọn 3 nhóm màu, đủ 4 bãi biển, hoặc là người cuối cùng chưa phá sản.
+Theo tài liệu "Bộ luật chi tiết của Business Tour"; 1 xu = 1.000 trong tài liệu.
+
+- **Vào trận**: vốn 2.000 xu (hoặc vốn giải đấu 2.000/2.100/2.200/2.300 theo thứ tự lượt), 20 phút, 60 phút hoặc không giới hạn; người đi đầu ngẫu nhiên; 3 thành phố ngẫu nhiên là **lễ hội**, thuê ×2 cả ván.
+- **Xúc xắc**: đổ đôi được đổ thêm; đôi 3 lần liền thì ra Đảo hoang.
+- **Xây**: vòng đầu tối đa 2 nhà một ô; đã qua Bắt đầu thì tối đa 3 nhà; khách sạn khi quay lại ô đã có 3 nhà. Mỗi cấp giá 60% tiền đất.
+- **Tiền thuê** theo cấp: 15%, 30%, 60%, 125%, 200% giá đất (tỉ lệ trong bảng minh hoạ của tài liệu); độc quyền nhóm màu ×2.
+- **Mua lại**: trả thuê xong được mua lại với giá gấp đôi số tiền đã bỏ vào ô, rồi xây tiếp luôn. Không mua lại được khách sạn và bãi biển.
+- **Bãi biển**: thuê 25/50/100 theo số bãi đang có.
+- **Bắt đầu** +300. **Đảo hoang** giữ tối đa 3 lượt: nộp 200, đổ đôi, dùng thẻ hoặc chờ hết hạn. **Thuế** 10% giá trị tài sản (đất + nhà).
+- **Sân bay** (du lịch): lượt sau trả 50 xu tới đất chưa có chủ hoặc của mình.
+- **Đấu trường** (giải đấu): trả 50 xu đăng cai ở một thành phố của mình; hệ số chung cả bàn tăng dần ×2, ×3, ×4…; đi theo ô khi đổi chủ; nhân chung với lễ hội.
+- **Cơ hội**: 13 thẻ (`CARDS`). Thẻ giảm/tăng tiền thuê giữ lại và tự dùng; thẻ thoát đảo giữ lại để tự chọn lúc dùng.
+- **Thiếu tiền**: bán tài sản cho ngân hàng 75%, vẫn thiếu thì phá sản.
+- **Thắng**: độc quyền 3 nhóm màu; trọn một cạnh bàn (kể cả bãi biển); đủ 4 bãi biển; người cuối cùng còn trong trận; nhiều vốn nhất khi hết giờ.
+
+Khác tài liệu vì bàn cờ vẽ theo ảnh mẫu: 17 thành phố (tài liệu 20), 5 ô rút thẻ (3), 2 ô thuế (1). Chưa có: 2 đấu 2, bot, online, đạo cụ, đấu giá.
 
 Tên ô, thứ tự và giá lấy đúng như in trên ảnh (8K = 8 xu); 7 nhóm màu theo dải màu in trên ô; 4 bãi biển là Phú Quốc, Nha Trang, Mũi Né, Sầm Sơn. Khu nghỉ dưỡng không in giá nên game đặt 400. Xem `BOARD` trong `rules.js`.
 
@@ -49,6 +58,6 @@ node test.js
 
 - [ ] Bot để chơi một mình
 - [ ] Báo cả bàn khi có người sắp thắng
-- [ ] Thẻ "Ra sân bay", đồng hồ đếm ngược mỗi lượt
+- [ ] Chế độ 2 đấu 2
 - [ ] Cho người chơi tự chọn ô để bán khi thiếu tiền
 - [ ] Bản online (Node.js + Colyseus, server giữ `rules.js`)

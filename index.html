@@ -46,7 +46,8 @@ input,select{font:inherit;font-size:16px;min-height:44px;padding:6px 12px;border
 .tags{display:flex;gap:2px;width:max-content;position:relative;left:50%;translate:-50%;margin-bottom:2px}
 .bld:not(.flag)>*{position:relative;top:calc(var(--bw) * .018)} /* (left, top) là tâm nền nhà, hình neo ở góc trước của nền */
 .flag{width:calc(var(--bw) * .042)}.tag{width:max-content}
-.tag .festb{position:absolute;bottom:0;margin:0 2px}.nl .festb{right:100%}.nr .festb{left:100%} /* mở ra phía ngoài bàn, không che giá in trên ô */
+.rent,.festb{white-space:nowrap}.solo .festb{position:static!important}
+.nl .festb,.nr .festb{position:absolute;bottom:0;margin:0 2px}.nl .festb{right:100%}.nr .festb{left:100%} /* mở ra phía ngoài bàn, không che giá in trên ô */
 @media(max-width:480px){.rent,.festb{border-width:1px;padding:0 .25em}}
 .bld.new svg,.bld.new img{animation:rise .45s cubic-bezier(.3,1.5,.5,1);transform-origin:50% 100%}
 @keyframes rise{from{transform:scaleY(0)}}
@@ -153,7 +154,7 @@ input,select{font:inherit;font-size:16px;min-height:44px;padding:6px 12px;border
   /* neo mép dưới, nội dung dài thì cao lên phía sân rộng, không lấn xuống ô gần Bắt đầu */
   .hud{left:672px;top:auto;bottom:220px;transform:translateX(-50%);gap:6px;width:212px;min-height:232px;justify-content:center;background:#123826;border:3px solid #ffffff66;border-radius:24px;padding:10px 10px 36px;box-sizing:border-box}
   .hud.choose,.hud:has(.acts>:nth-child(3)){padding-bottom:20px} /* nhiều nút: giữ bảng gọn trong sân cỏ */
-  .hud.choose .who{display:none}.lvs{grid-template-columns:1fr;gap:5px}.hud .lv{min-height:42px;padding:1px 8px 1px 4px}
+  .hud.pick .dice,.hud.choose .who{display:none}.lvs{grid-template-columns:1fr;gap:5px}.hud .lv{min-height:42px;padding:1px 8px 1px 4px}
   /* nhà và quân ở các ô gần đứng trước bảng, không bị bảng cắt nóc */
   .board{z-index:6;pointer-events:none}.tile{pointer-events:auto}
   .hud .msg{background:none;padding:0;font-size:13px;line-height:1.3}
@@ -163,7 +164,7 @@ input,select{font:inherit;font-size:16px;min-height:44px;padding:6px 12px;border
   .pc .av{width:86px;height:86px}
   .pc .info{width:184px;height:72px;display:flex;flex-direction:column;justify-content:center}
   .pc b{font-size:19px}.pc em{font-size:19px}.pc small{display:block;font-size:12px}
-  /* lá bài luôn hiện để che lá bài vẽ sẵn trong ảnh; mờ khi chưa có thẻ ra tù */
+  /* lá bài luôn hiện để che lá bài vẽ sẵn trong ảnh; mờ khi chưa có thẻ thoát đảo */
   .pc .tk{width:44px;height:58px;margin:0 2px;font-size:22px}
   .pc .tk.no{display:grid;filter:grayscale(.6) brightness(.8);color:#ffffff70}
   .pc.empty{display:flex;--pc:#9aa;filter:grayscale(1) brightness(.85)}
@@ -184,9 +185,10 @@ input,select{font:inherit;font-size:16px;min-height:44px;padding:6px 12px;border
   <h2>Chọn người chơi</h2>
   <p>2 đến 4 người chơi chuyền tay trên cùng một máy. Bỏ trống ô nào thì bớt người đó.</p>
   <div id="names"></div>
-  <label><span></span><select id="cash" aria-label="Tiền khởi đầu"><option value="1000">Khởi đầu 1.000 xu</option><option value="1500" selected>Khởi đầu 1.500 xu</option><option value="2000">Khởi đầu 2.000 xu</option></select></label>
+  <label><span></span><select id="cash" aria-label="Vốn khởi điểm"><option value="2000,0">Vốn 2.000 xu mỗi người</option><option value="2000,100">Vốn giải đấu: 2.000 đến 2.300 xu, đi sau được nhiều hơn</option></select></label>
+  <label><span></span><select id="mins" aria-label="Thời gian ván"><option value="20">Chế độ nhanh: 20 phút</option><option value="60">Chế độ thường: 60 phút</option><option value="0">Không giới hạn thời gian</option></select></label>
   <button type="submit">Bắt đầu</button>
-  <p>Thắng khi: trọn 3 nhóm màu, đủ 4 bãi biển, hoặc là người cuối cùng chưa phá sản.</p>
+  <p>Thắng khi: độc quyền 3 nhóm màu, trọn một cạnh bàn cờ, đủ 4 bãi biển, là người cuối cùng còn trong trận, hoặc nhiều vốn nhất khi hết giờ.</p>
 </form>
 
 <div class="stage hide" id="game">
@@ -194,7 +196,7 @@ input,select{font:inherit;font-size:16px;min-height:44px;padding:6px 12px;border
   <div class="hud" id="hud" aria-live="polite"></div>
   <div id="cards"></div>
   <div id="fx" aria-hidden="true"></div>
-  <div class="bar"><span>Bàn Việt Nam</span><i></i><span id="round"></span><i></i><details class="logbox"><summary>Nhật ký</summary><ul id="log"></ul></details><i></i><button id="restart">Ván mới</button></div>
+  <div class="bar"><span id="clock"></span><i></i><span id="round"></span><i></i><details class="logbox"><summary>Nhật ký</summary><ul id="log"></ul></details><i></i><button id="quit">Rời trận</button><i></i><button id="restart">Ván mới</button></div>
 </div>
 
 <script src="rules.js"></script>
@@ -204,7 +206,14 @@ const PC = ['#d9223f', '#0f9a72', '#e6a700', '#2449dc'];
 const HOUSE = ['red', 'green', 'yellow', 'blue']; // bộ công trình của từng người, cùng màu với PC: assets/house/<màu><bậc>.webp
 const houseSrc = (k, lv) => `assets/house/${HOUSE[k]}${lv}.webp`;
 const DEF = ['An', 'Bình', 'Chi', 'Dũng'];
-const SPECIAL = { start: `+${Rules.START_BONUS} xu mỗi lần đi qua`, jail: `bị giam tối đa 3 lượt; ra tù bằng cách đổ đôi, dùng thẻ ra tù hoặc nộp ${Rules.JAIL_FINE} xu`, festival: `trả ${Rules.FEST_COST} xu mở lễ hội trên đất của mình: thuê ×1.8, mở lại đúng ô đó thì +0.2`, airport: `lượt sau trả ${Rules.FLY_COST} xu bay tới đất trống bất kỳ`, tax: 'đóng thuế', chance: 'rút thẻ' };
+const SPECIAL = { start: `+${Rules.START_BONUS} xu mỗi lần đi qua hoặc dừng lại`, jail: `bị giữ tối đa 3 lượt; rời đảo bằng cách đổ đôi, dùng thẻ thoát đảo hoặc nộp ${Rules.JAIL_FINE} xu`, festival: `trả ${Rules.HOST_COST} xu đăng cai giải đấu ở một thành phố của mình: thuê ×2, các lần sau ×3, ×4…`, airport: `lượt sau trả ${Rules.FLY_COST} xu du lịch tới đất chưa có chủ hoặc đất của mình`, tax: 'nộp 10% giá trị tài sản đang có', chance: 'rút thẻ' };
+// câu hỏi khi phải chọn một ô trên bàn, và chữ trên nút bỏ qua
+const PICK = {
+  host: [() => `Trả ${Rules.HOST_COST} xu: bấm vào thành phố của bạn để đăng cai giải đấu, tiền thuê ×${Rules.hostX(g) + 1}.`, 'Không đăng cai'],
+  quake: [() => 'Bấm vào một thành phố của đối thủ để hạ 1 cấp.', 'Không dùng'],
+  shield: [() => 'Bấm vào một tài sản của bạn để bảo vệ.', 'Không dùng'],
+  sell: [() => 'Bấm vào một tài sản của đối thủ để ép bán.', 'Không dùng'],
+};
 const PIPS = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
 const $ = id => document.getElementById(id);
 const esc = v => String(v).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
@@ -315,7 +324,7 @@ function tileHTML(t, i) {
 function isTarget(i) {
   const p = g.players[g.turn];
   if (busy) return false;
-  if (g.phase === 'pick') return Rules.canFest(g, i);
+  if (g.phase === 'pick') return Rules.canPick(g, i);
   return g.phase === 'roll' && !p.jail && Rules.canFly(g, p, i);
 }
 
@@ -343,7 +352,7 @@ const die = n => `<span class="die${spin ? ' spin' : ''}">${[...Array(9)].map((_
 function actions() {
   const p = g.players[g.turn];
   if (g.phase === 'over') return `<button data-a="new">Chơi ván mới</button>`;
-  if (g.phase === 'pick') return `<button class="ghost" data-a="nopick">Không mở lễ hội</button>`;
+  if (g.phase === 'pick') return `<button class="ghost" data-a="nopick">${PICK[g.pending.type][1]}</button>`;
   if (g.phase === 'decide') {
     const { type, tile, cost } = g.pending, t = g.board[tile];
     if (type !== 'buyout' && t.kind === 'land') return `<div class="lvs">${Rules.builds(g, tile).map(b => {
@@ -354,24 +363,21 @@ function actions() {
     return `<button data-a="accept" ${p.cash < cost ? 'disabled' : ''}>${esc(verb)} · ${xu(cost)} xu</button><button class="ghost" data-a="skip">Bỏ qua</button>`;
   }
   if (p.jail) return `<button data-a="roll">Đổ tìm đôi</button>`
-    + (p.jailCard ? `<button data-a="useCard">Dùng thẻ ra tù</button>` : '')
+    + (p.jailCard ? `<button data-a="useCard">Dùng thẻ</button>` : '')
     + `<button class="ghost" data-a="payJail" ${p.cash < Rules.JAIL_FINE ? 'disabled' : ''}>Nộp ${Rules.JAIL_FINE} xu</button>`;
-  return `<button data-a="roll">${p.fly ? 'Không bay, đổ xúc xắc' : 'Đổ xúc xắc'}</button>`;
+  return `<button data-a="roll">${p.fly ? 'Không đi, đổ xúc xắc' : 'Đổ xúc xắc'}</button>`;
 }
 
 function prompt() {
   const p = g.players[g.turn];
   if (g.phase === 'over') return `${esc(g.players[g.winner].name)} thắng vì ${esc(g.why)}!`;
-  if (g.phase === 'pick') {
-    const again = g.festival !== null && g.owner[g.festival] === g.turn ? ` Chọn lại ${esc(g.board[g.festival].name)} thì lên ×${((g.fest10 + 2) / 10).toFixed(1)}.` : '';
-    return `Trả ${Rules.FEST_COST} xu: bấm vào đất của bạn để mở lễ hội, tiền thuê ×1.8.${again}`;
-  }
+  if (g.phase === 'pick') return PICK[g.pending.type][0]();
   if (g.phase === 'decide') {
     const { type, tile } = g.pending;
     return type === 'buyout' ? `Muốn mua lại ${esc(g.board[tile].name)} với giá gấp đôi không?` : type === 'upgrade' ? `${esc(g.board[tile].name)}: xây lên mức nào?` : `${esc(g.board[tile].name)} chưa có chủ${g.board[tile].kind === 'land' ? ', chọn mức xây' : ''}.`;
   }
-  if (p.jail) return `Bị giam ở ${esc(g.board[p.pos].name)}, còn ${p.jail} lượt. Đổ ra đôi thì ra và đi luôn; dùng thẻ hoặc nộp ${Rules.JAIL_FINE} xu thì ra rồi đổ như thường.`;
-  if (p.fly) return g.board.some((_, j) => Rules.canFly(g, p, j)) ? `Trả ${Rules.FLY_COST} xu: bấm vào một đất trống để bay tới, hoặc đổ xúc xắc như thường.` : `Không bay được (cần ${Rules.FLY_COST} xu và còn đất trống). Đổ xúc xắc như thường.`;
+  if (p.jail) return `Bị giữ ở ${esc(g.board[p.pos].name)}, còn ${p.jail} lượt. Đổ ra đôi thì đi luôn; dùng thẻ hoặc nộp ${Rules.JAIL_FINE} xu thì được đổ như thường.`;
+  if (p.fly) return g.board.some((_, j) => Rules.canFly(g, p, j)) ? `Trả ${Rules.FLY_COST} xu: bấm vào đất chưa có chủ hoặc đất của bạn để tới, hoặc đổ xúc xắc như thường.` : `Không đi du lịch được (cần ${Rules.FLY_COST} xu). Đổ xúc xắc như thường.`;
   return info || esc(g.log.at(-1));
 }
 
@@ -386,15 +392,18 @@ function render() {
   $('pcs').innerHTML = g.board.map((t, i) => {
     if (t.kind !== 'land' && t.kind !== 'beach') return '';
     const o = g.owner[i], lv = g.level[i], near = isNear(i);
-    if (o === null) return ''; // ô chưa có chủ: giá đã in sẵn trên ô
+    const x = Rules.boost(g, i), badge = x > 1 ? `<span class="festb">${g.host === i ? '🏆' : ''}×${x}</span>` : '';
+    const wrap = html => near ? `<div class="spr tag ${i < 8 ? 'nl' : 'nr'}" style="${at(spot(i, .5, 1.32))};--pc:${PC[o]}">${html}</div>` : html; // 2 cạnh gần: ra mép ngoài bàn
+    if (o === null) return !badge ? '' // ô chưa có chủ: giá đã in sẵn, chỉ báo thành phố lễ hội
+      : near ? wrap(`<span class="tags solo">${badge}</span>`) : `<div class="spr tag" style="${at(spot(i, i > 16 ? .25 : .5, .95))}"><span class="tags">${badge}</span></div>`;
     const key = `${i}-${lv}-${o}`;
     keys.add(key);
-    const tags = `<span class="tags">${g.festival === i ? `<span class="festb">×${Rules.festX(g)}</span>` : ''}<span class="rent">${xu(Rules.rent(g, i))}</span></span>`;
+    const tags = `<span class="tags">${badge}<span class="rent">${g.shield[i] ? '🛡 ' : ''}${xu(Rules.rent(g, i))}</span></span>`;
     // nhà đứng đúng chỗ tranh in trên ô, chừa tên và giá; ô không có tranh (tên in sát sân cỏ) thì đứng trên dải màu
     const d = !near ? .72 : NOART.includes(i) ? .02 : .34;
     const pos = lv ? at(spot(i, .5, d)) : at(spot(i, .5, near ? .08 : .93));
     return `<div class="spr bld${lv ? '' : ' flag'}${seen.has(key) ? '' : ' new'}" style="${pos};--pc:${PC[o]}">${near ? '' : tags}${building(lv, o)}</div>`
-      + (near ? `<div class="spr tag ${i < 8 ? 'nl' : 'nr'}" style="${at(spot(i, .5, 1.32))};--pc:${PC[o]}">${tags}</div>` : ''); // 2 cạnh gần: tiền thuê ở mép ngoài bàn
+      + (near ? wrap(tags) : '');
   }).join('');
   seen = keys;
   toks.forEach((el, k) => {
@@ -408,18 +417,29 @@ function render() {
     <div class="msg">${prompt()}</div>
     <div class="acts">${actions()}</div>`;
   $('hud').classList.toggle('busy', busy);
+  $('hud').classList.toggle('pick', !busy && g.phase === 'pick');
   $('hud').classList.toggle('choose', !busy && !!$('hud').querySelector('.lvs'));
   $('cards').innerHTML = (shown || g).players.map((q, k) => `<div class="pc c${k}${k === g.turn && g.phase !== 'over' ? ' now' : ''}${q.out ? ' out' : ''}" style="--pc:${PC[k]}">
     <span class="av">${chibi(PC[k], k)}</span><span class="info"><b>${esc(q.name)}</b><em><i class="coin"></i>${xu(q.cash)} xu</em>
-    <small>${q.out ? 'Phá sản' : `${(shown || g).owner.filter(o => o === k).length} ô · tài sản ${xu(Rules.worth(shown || g, k))}${q.jail ? ' · trong tù' : ''}${q.jailCard ? ' · thẻ ra tù' : ''}${q.fly ? ' · vé bay' : ''}`}</small></span><span class="tk${q.jailCard && !q.out ? '' : ' no'}" title="${q.jailCard && !q.out ? 'Đang giữ thẻ ra tù' : 'Chưa có thẻ ra tù'}">★</span></div>`).join('')
+    <small>${q.out ? 'Đã rời trận' : `${(shown || g).owner.filter(o => o === k).length} ô · tài sản ${xu(Rules.worth(shown || g, k))}${q.jail ? ' · 🔒' : ''}${q.fly ? ' · ✈' : ''}${q.half ? ' · thuê ½' : ''}${q.twice ? ' · thuê ×2' : ''}`}</small></span><span class="tk${q.jailCard && !q.out ? '' : ' no'}" title="${q.jailCard && !q.out ? 'Đang giữ thẻ thoát đảo' : 'Chưa có thẻ thoát đảo'}">★</span></div>`).join('')
     // ghế trống: thẻ mờ che thẻ người chơi in sẵn trong ảnh (chỉ hiện ở khung ảnh mẫu)
     + [...Array(4 - g.players.length)].map((_, n) => `<div class="pc c${g.players.length + n} empty" aria-hidden="true"><span class="av"></span><span class="info"><b>Ghế trống</b><em>—</em></span><span class="tk no">★</span></div>`).join('');
+  tick();
   $('round').textContent = `Vòng ${Math.max(...g.players.map(q => q.laps)) + 1}`;
   $('log').innerHTML = g.log.slice().reverse().map(m => `<li>${esc(m)}</li>`).join('');
   shrinkHud();
   spin = false;
   window.claude?.hot?.snapshot(() => ({ g }));
 }
+
+// đồng hồ ván: g.endsAt là giờ kết thúc (0 = không giới hạn); hết giờ thì chờ quân đi xong rồi mới tính vốn
+function tick() {
+  if (!g || $('game').classList.contains('hide')) return;
+  const left = Math.max(0, Math.ceil(((g.endsAt || 0) - Date.now()) / 1000));
+  if (g.phase !== 'over') $('clock').textContent = g.endsAt ? `⏱ ${left / 60 | 0}:${String(left % 60).padStart(2, '0')}` : 'Bàn Việt Nam';
+  if (g.endsAt && !left && !busy && g.phase !== 'over') act({ type: 'timeup' });
+}
+setInterval(tick, 1000);
 
 // Áp dụng lệnh, xúc xắc lăn ở giữa bàn, quân đi từng ô (camera đứng yên), xong mới hiện lựa chọn tiếp theo.
 async function act(a) {
@@ -540,7 +560,16 @@ $('setup').addEventListener('submit', e => {
   e.preventDefault();
   const names = DEF.map((_, i) => $('n' + i).value.trim()).filter(Boolean);
   if (names.length < 2) { $('n1').focus(); $('n1').placeholder = 'Cần ít nhất 2 người'; return; }
-  begin(Rules.newGame(names, +$('cash').value));
+  const [cash, step] = $('cash').value.split(',').map(Number), mins = +$('mins').value;
+  begin({ ...Rules.newGame(names, cash, { step, rnd: Math.random }), endsAt: mins && Date.now() + mins * 60000 });
+});
+// bấm hai lần mới rời trận, tránh lỡ tay
+$('quit').addEventListener('click', () => {
+  const b = $('quit');
+  if (busy || g.phase === 'over') return;
+  if (b.dataset.sure) { delete b.dataset.sure; b.textContent = 'Rời trận'; return act({ type: 'quit' }); }
+  b.dataset.sure = 1; b.textContent = 'Chắc chưa?';
+  setTimeout(() => { delete b.dataset.sure; b.textContent = 'Rời trận'; }, 3000);
 });
 $('restart').addEventListener('click', () => show('setup'));
 
@@ -558,11 +587,11 @@ $('game').addEventListener('click', e => {
   const t = e.target.closest('.tile');
   if (!t) return;
   const i = +t.dataset.i, p = g.players[g.turn];
-  if (g.phase === 'pick' && Rules.canFest(g, i)) return act({ type: 'pick', tile: i });
+  if (g.phase === 'pick' && Rules.canPick(g, i)) return act({ type: 'pick', tile: i });
   if (g.phase === 'roll' && !p.jail && Rules.canFly(g, p, i)) return act({ type: 'fly', tile: i });
   const tile = g.board[i], o = g.owner[i];
   if (tile.kind === 'land' || tile.kind === 'beach')
-    info = `${esc(tile.name)}: giá ${xu(tile.price)}${tile.kind === 'land' ? `, xây mỗi bậc ${xu(Rules.upCost(tile))}` : ''}. ${o === null ? 'Chưa có chủ.' : `Chủ: ${esc(g.players[o].name)}, ${tile.kind === 'land' ? Rules.LEVELS[g.level[i]].toLowerCase() + ', ' : ''}thuê ${xu(Rules.rent(g, i))}.`}`;
+    info = `${esc(tile.name)}: giá ${xu(tile.price)}${tile.kind === 'land' ? `, xây mỗi bậc ${xu(Rules.upCost(tile))}` : ''}. ${o === null ? 'Chưa có chủ.' : `Chủ: ${esc(g.players[o].name)}, ${tile.kind === 'land' ? Rules.LEVELS[g.level[i]].toLowerCase() + ', ' : ''}thuê ${xu(Rules.rent(g, i))}.`}${g.fests.includes(i) ? ' Thành phố lễ hội, thuê ×2.' : ''}${g.host === i ? ` Đang đăng cai, thuê ×${Rules.hostX(g)}.` : ''}${g.shield[i] ? ' Được bảo vệ.' : ''}`;
   else info = `${esc(tile.name)}: ${SPECIAL[tile.kind]}.`;
   render();
 });

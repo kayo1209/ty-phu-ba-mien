@@ -14,9 +14,9 @@ Game cờ tỷ phú trên trình duyệt, giao diện và bàn cờ 32 ô lấy 
 
 Tên ô, thứ tự và giá lấy đúng như in trên ảnh (8K = 8 xu); 7 nhóm màu theo dải màu in trên ô; 4 bãi biển là Phú Quốc, Nha Trang, Mũi Né, Sầm Sơn. Khu nghỉ dưỡng không in giá nên game đặt 400. Xem `BOARD` trong `rules.js`.
 
-Màn ngang đủ cao: cả màn chơi là ảnh mẫu 1344×756, co giãn theo cửa sổ. Bàn cờ hiện ra chính là bàn vẽ trong ảnh; game đặt một lưới ô trong suốt (nghiêng 3D bằng CSS) khít lên trên để vẽ nhà, giá thuê, quân cờ, và đặt thẻ người chơi, thanh đáy, bảng điều khiển che đúng chỗ thẻ, thanh, xúc xắc in sẵn. Ghế không có người thì hiện thẻ "Ghế trống".
+Màn ngang đủ cao: cả màn chơi là ảnh mẫu 1344×756, co giãn theo cửa sổ. Bàn cờ hiện ra chính là bàn vẽ trong ảnh; mỗi ô trong suốt được bẻ theo đúng 4 góc của ô in (`QUAD`) để vẽ khung màu chủ đất, nhà, giá thuê, quân cờ, và đặt thẻ người chơi, thanh đáy, bảng điều khiển che đúng chỗ thẻ, thanh, xúc xắc in sẵn. Ghế không có người thì hiện thẻ "Ghế trống".
 
-Màn dọc và màn ngang thấp: nền là ảnh mẫu làm mờ; bàn cờ được nắn từ ảnh thành lưới 9×9 ô vuông bằng phép chiếu từ 4 đỉnh sân cỏ đo trên ảnh (`FIELD`) và độ dày vòng ô (`E`). Đổi ảnh thì sửa `BOARD` trong `rules.js` và đo lại `FIELD`, `E`, `SCR_BOARD` trong `index.html`.
+Màn dọc và màn ngang thấp: nền là ảnh mẫu làm mờ; bàn cờ được nắn từ ảnh thành lưới 9×9 ô vuông theo cùng các góc ô đó. Trong ô, `spot(i, f, d)` cho vị trí nhà, cờ, giá, quân: `f` theo chiều đi, `d` từ sân cỏ ra mép ngoài. Đổi ảnh thì sửa `BOARD` trong `rules.js` và đo lại `IN`, `OUT`, `TIP`, `NOART`, `.gate` trong `index.html`.
 
 ## Chạy thử
 
